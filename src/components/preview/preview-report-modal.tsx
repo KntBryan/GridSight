@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { X, Send, MapPin, Camera, ShieldCheck, Check, AlertCircle } from "lucide-react";
 import { SURIGAO_CITY_BARANGAYS } from "@/lib/surigao-city-barangays";
 import { queueReport } from "@/lib/offline-queue";
@@ -15,6 +15,9 @@ interface PreviewReportModalProps {
 
 const MAX_PHOTO_BYTES = 4 * 1024 * 1024; // 4 MB
 const ALLOWED_PHOTO_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const MIN_NOTES_HEIGHT = 84;
+const MAX_AUTO_NOTES_HEIGHT = 240;
+const MAX_MANUAL_NOTES_HEIGHT = 360;
 
 export function PreviewReportModal({
   isOpen,
@@ -33,12 +36,28 @@ export function PreviewReportModal({
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const notesRef = useRef<HTMLTextAreaElement>(null);
+  const [manualNotesHeight, setManualNotesHeight] = useState<number | null>(null);
+  const resizeDragRef = useRef<{ startY: number; startHeight: number } | null>(null);
+
+  useEffect(() => {
+    const el = notesRef.current;
+    if (!el || !isOpen || submitted) return;
+    el.style.height = "auto";
+    const autoHeight = Math.min(Math.max(el.scrollHeight, MIN_NOTES_HEIGHT), MAX_AUTO_NOTES_HEIGHT);
+    const targetHeight = manualNotesHeight != null
+      ? Math.max(manualNotesHeight, Math.min(el.scrollHeight, MAX_MANUAL_NOTES_HEIGHT))
+      : autoHeight;
+    el.style.height = `${targetHeight}px`;
+    el.style.overflowY = el.scrollHeight > targetHeight ? "auto" : "hidden";
+  }, [notes, isOpen, submitted, manualNotesHeight]);
 
   useEffect(() => {
     if (isOpen) {
       setSubmitError("");
     } else {
       setSelectedPhoto(null);
+      setManualNotesHeight(null);
       if (photoPreviewUrl) {
         URL.revokeObjectURL(photoPreviewUrl);
         setPhotoPreviewUrl(null);
@@ -357,17 +376,62 @@ export function PreviewReportModal({
               >
                 Details or Landmark (Optional)
               </label>
-              <textarea
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                placeholder="e.g. Near elementary school, transformer sparked, whole block affected…"
-                rows={3}
-                className={`w-full rounded-xl border px-3.5 py-2.5 text-[13px] outline-none transition focus:border-blue-500 ${
-                  isDark
-                    ? "border-white/10 bg-[#081524] text-white placeholder-white/35"
-                    : "border-slate-200 bg-slate-50 text-slate-900 placeholder-slate-400 focus:bg-white"
-                }`}
-              />
+              <div className="relative">
+                <textarea
+                  ref={notesRef}
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="e.g. Near elementary school, transformer sparked, whole block affected…"
+                  rows={3}
+                  className={`block w-full min-h-[84px] resize-none rounded-xl border px-3.5 py-2.5 pr-7 text-[13px] leading-relaxed outline-none transition-colors focus:border-blue-500 ${
+                    isDark
+                      ? "border-white/10 bg-[#081524] text-white placeholder-white/35"
+                      : "border-slate-200 bg-slate-50 text-slate-900 placeholder-slate-400 focus:bg-white"
+                  }`}
+                />
+                <div
+                  role="separator"
+                  aria-orientation="horizontal"
+                  aria-label="Resize details box"
+                  onPointerDown={(e) => {
+                    const el = notesRef.current;
+                    if (!el) return;
+                    e.preventDefault();
+                    e.currentTarget.setPointerCapture(e.pointerId);
+                    resizeDragRef.current = {
+                      startY: e.clientY,
+                      startHeight: el.getBoundingClientRect().height,
+                    };
+                  }}
+                  onPointerMove={(e) => {
+                    const drag = resizeDragRef.current;
+                    if (!drag) return;
+                    const next = Math.min(
+                      MAX_MANUAL_NOTES_HEIGHT,
+                      Math.max(MIN_NOTES_HEIGHT, Math.round(drag.startHeight + (e.clientY - drag.startY))),
+                    );
+                    setManualNotesHeight(next);
+                  }}
+                  onPointerUp={(e) => {
+                    if (resizeDragRef.current) {
+                      resizeDragRef.current = null;
+                      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+                        e.currentTarget.releasePointerCapture(e.pointerId);
+                      }
+                    }
+                  }}
+                  onPointerCancel={() => {
+                    resizeDragRef.current = null;
+                  }}
+                  className={`absolute bottom-1.5 right-1.5 flex h-6 w-6 cursor-ns-resize touch-none select-none items-end justify-end rounded p-1 ${
+                    isDark ? "text-white/35 hover:text-white/70" : "text-slate-400 hover:text-slate-600"
+                  }`}
+                >
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                    <path d="M10.5 3.5L3.5 10.5M10.5 7.5L7.5 10.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                  </svg>
+                </div>
+              </div>
             </div>
 
             {/* Photo Attachment */}
