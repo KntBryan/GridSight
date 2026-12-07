@@ -130,9 +130,14 @@ export function MobileHeader({ user, unreadCount, onSignOut }: MobileHeaderProps
 
       {/* Mobile Profile Bottom Sheet / Drawer */}
       {profileDrawerOpen && user && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-xs md:hidden animate-in fade-in duration-150">
+        <div
+          className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 backdrop-blur-xs md:hidden animate-in fade-in duration-150"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setProfileDrawerOpen(false);
+          }}
+        >
           <div
-            className={`w-full rounded-t-2xl border-t p-5 shadow-2xl transition-transform ${
+            className={`w-full max-h-[85vh] overflow-y-auto rounded-t-2xl border-t p-5 shadow-2xl transition-transform ${
               isDark
                 ? "border-white/10 bg-[#0b1a2e] text-white"
                 : "border-slate-200 bg-white text-slate-900"
