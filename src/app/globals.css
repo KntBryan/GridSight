@@ -420,7 +420,7 @@ button { cursor: pointer; }
 .admin-error { border-color: #fecdd3; background: #fff1f2; color: #be123c; }
 .admin-error a { margin-left: 8px; color: #1d4ed8; font-weight: 700; }
 .admin-success { border-color: #a7f3d0; background: #ecfdf5; color: #047857; }
-.account-invite-form { display: flex; align-items: center; gap: 12px; padding: 20px; }
+.account-invite-form { display: flex; align-items: center; gap: 12px; padding: 20px 20px 14px; }
 .account-invite-form label, .account-mfa-form label { color: #334155; font-size: 13px; font-weight: 600; }
 .account-invite-form input, .account-mfa-form input { min-width: 0; height: 42px; border: 1px solid #cbd5e1; border-radius: 9px; background: white; padding: 0 12px; color: #1e293b; font-size: 13px; }
 .account-invite-form input { flex: 1; }
@@ -433,6 +433,8 @@ button { cursor: pointer; }
 .account-mfa-form code { overflow-wrap: anywhere; }
 .admin-loading { min-height: 190px; display: flex; align-items: center; justify-content: center; gap: 10px; color: #64748b; font-size: 14px; }
 .admin-footnote { margin: 16px 2px; display: flex; align-items: center; gap: 8px; color: #64748b; font-size: 12px; line-height: 1.5; }
+.review-panel > .admin-footnote { margin: 0; padding: 0 20px 20px; }
+.review-toolbar + .admin-footnote { padding-top: 16px; }
 .admin-page button:focus-visible, .admin-page input:focus-visible, .admin-page select:focus-visible, .admin-page a:focus-visible { outline: 3px solid #60a5fa; outline-offset: 3px; }
 
 .admin-brand { display: flex; align-items: center; gap: 8px; color: #354448; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
@@ -508,7 +510,7 @@ button { cursor: pointer; }
   .auth-main { min-height: auto; padding: 25px 22px 34px; }
   .auth-back { position: static; align-self: flex-start; }
   .auth-form-wrap { padding: 32px 0 0; }
-  .account-invite-form { align-items: stretch; flex-direction: column; }
+  .account-invite-form { align-items: stretch; flex-direction: column; padding: 16px 16px 12px; }
   .admin-topbar-inner { width: calc(100% - 32px); padding: 10px 0 0; flex-wrap: wrap; gap: 10px; }
   .admin-nav { width: 100%; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid #e2e8f0; }
   .admin-nav a { font-size: 12px; }
@@ -529,6 +531,8 @@ button { cursor: pointer; }
   .review-filter { flex-wrap: wrap; }
   .review-table { min-width: 720px; }
   .admin-footnote { align-items: flex-start; }
+  .review-panel > .admin-footnote { padding: 0 16px 16px; }
+  .review-toolbar + .admin-footnote { padding-top: 16px; }
   .account-mfa-form label { width: min(100%, 22rem); }
   .account-mfa-form input { width: 100%; }
 }
