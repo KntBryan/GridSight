@@ -66,6 +66,23 @@ function timeAgo(dateString: string): string {
   return `${diffDays}d ago`;
 }
 
+/**
+ * Formats a duration in minutes into a concise human-readable string (`5 min`, `2h 15m`, `5d 10h`).
+ */
+function formatDurationMinutes(minutes: number | null): string {
+  if (minutes == null || !Number.isFinite(minutes)) return "—";
+  const totalMinutes = Math.max(0, Math.round(minutes));
+  if (totalMinutes < 60) return `${totalMinutes} min`;
+  if (totalMinutes < 1440) {
+    const hours = Math.floor(totalMinutes / 60);
+    const mins = totalMinutes % 60;
+    return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`;
+  }
+  const days = Math.floor(totalMinutes / 1440);
+  const hours = Math.floor((totalMinutes % 1440) / 60);
+  return hours > 0 ? `${days}d ${hours}h` : `${days}d`;
+}
+
 function StatusPill({
   label,
   tone = "gray",
@@ -913,7 +930,7 @@ function AdminPageInner() {
                       Historical signals · Area trends
                     </h2>
                     <p className={`mt-0.5 text-[12.5px] ${isDark ? "text-white/60" : "text-slate-500"}`}>
-                      30-day frequency and all-time restoration averages across pilot barangays
+                      30-day frequency and median restoration time across pilot barangays
                     </p>
                   </div>
                   <span
@@ -941,7 +958,7 @@ function AdminPageInner() {
                       <th className="px-5 py-3 font-semibold">Outages (30d)</th>
                       <th className="px-5 py-3 font-semibold">Active Now</th>
                       <th className="px-5 py-3 font-semibold">All-Time Outages</th>
-                      <th className="px-5 py-3 font-semibold">Avg. Restoration</th>
+                      <th className="px-5 py-3 font-semibold">Median Restoration (30d)</th>
                     </tr>
                   </thead>
                   <tbody className={`divide-y ${isDark ? "divide-white/10" : "divide-slate-200"}`}>
@@ -965,10 +982,15 @@ function AdminPageInner() {
                           )}
                         </td>
                         <td className="px-5 py-3 font-mono">{item.total_outages}</td>
-                        <td className={`px-5 py-3 ${isDark ? "text-white/60" : "text-slate-500"}`}>
-                          {item.average_restoration_minutes == null
-                            ? "—"
-                            : `${Math.round(item.average_restoration_minutes)} min`}
+                        <td
+                          className={`px-5 py-3 ${isDark ? "text-white/60" : "text-slate-500"}`}
+                          title={
+                            item.average_restoration_minutes != null
+                              ? `${Math.round(item.average_restoration_minutes)} min`
+                              : undefined
+                          }
+                        >
+                          {formatDurationMinutes(item.average_restoration_minutes)}
                         </td>
                       </tr>
                     ))}
