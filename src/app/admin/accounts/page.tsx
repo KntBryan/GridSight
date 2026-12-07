@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { LoaderCircle } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
@@ -23,6 +23,23 @@ function AdminAccountsPageInner() {
   const [mfaRequired, setMfaRequired] = useState(false);
   const [setup, setSetup] = useState<TotpSetup | null>(null);
   const [code, setCode] = useState("");
+
+  const accountById = useMemo(
+    () => new Map(accounts.map((account) => [account.id, account])),
+    [accounts],
+  );
+
+  function formatAuditAccount(id: string | null, label: string | null, emptyFallback: string) {
+    if (id) {
+      const account = accountById.get(id);
+      if (account) {
+        return account.name ? `${account.name} (${account.email})` : account.email;
+      }
+    }
+    if (label) return label;
+    if (id) return `${id.slice(0, 8)}…`;
+    return emptyFallback;
+  }
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -235,10 +252,10 @@ function AdminAccountsPageInner() {
                       <span className="review-state review-verified">{entry.action}</span>
                       <span className="text-[10.5px] opacity-50">{new Date(entry.created_at).toLocaleDateString()}</span>
                     </div>
-                    <div className="text-[11px] opacity-75">
-                      <span>By: {entry.actor_label ?? (entry.actor_id ? `${entry.actor_id.slice(0, 8)}…` : "Unknown")}</span>
-                      <span className="mx-1">→</span>
-                      <span>Target: {entry.target_id ? `${entry.target_id.slice(0, 8)}…` : "Deleted account"}</span>
+                    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] opacity-75 break-words">
+                      <span>By: {formatAuditAccount(entry.actor_id, entry.actor_label, "Unknown")}</span>
+                      <span>→</span>
+                      <span>Target: {formatAuditAccount(entry.target_id, null, "Deleted account")}</span>
                     </div>
                   </div>
                 ))}
@@ -247,7 +264,7 @@ function AdminAccountsPageInner() {
 
               {/* Desktop View: Preserved Exact Table */}
               <div className="table-scroll hidden sm:block"><table className="review-table"><thead><tr><th>ACTION</th><th>ACTOR</th><th>TARGET</th><th>TIME</th></tr></thead><tbody>
-                {audit.map((entry) => <tr key={entry.id}><td><span className="review-state review-verified">{entry.action}</span></td><td>{entry.actor_label ?? (entry.actor_id ? `${entry.actor_id.slice(0, 8)}…` : "Unknown")}</td><td>{entry.target_id ? `${entry.target_id.slice(0, 8)}…` : "Deleted account"}</td><td>{new Date(entry.created_at).toLocaleString()}</td></tr>)}
+                {audit.map((entry) => <tr key={entry.id}><td><span className="review-state review-verified">{entry.action}</span></td><td>{formatAuditAccount(entry.actor_id, entry.actor_label, "Unknown")}</td><td>{formatAuditAccount(entry.target_id, null, "Deleted account")}</td><td>{new Date(entry.created_at).toLocaleString()}</td></tr>)}
                 {audit.length === 0 && <tr><td colSpan={4} className="no-reports">No account actions recorded.</td></tr>}
               </tbody></table></div>
             </section>
