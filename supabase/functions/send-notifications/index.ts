@@ -51,9 +51,14 @@ Deno.serve(async (request: Request) => {
     for (const item of subscriptions ?? []) {
       try {
         await webpush.sendNotification(item.subscription, JSON.stringify({
-          title: notification.kind === "outage_restored" ? "Power restored" : "Outage reported nearby",
+          title:
+            notification.kind === "outage_restored"
+              ? "Power restored"
+              : notification.kind === "update"
+                ? "City dispatch update"
+                : "Outage reported nearby",
           body: notification.message,
-          url: "/",
+          url: notification.kind === "update" ? "/notifications" : "/",
         }));
         sent = true;
       } catch (error) {

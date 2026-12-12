@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/supabase/admin-auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -104,6 +105,65 @@ export async function POST(request: NextRequest) {
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+
+  // Fan out in-app and Web Push queue notifications (non-blocking)
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (supabaseUrl && serviceKey) {
+    try {
+      const adminClient = createClient(supabaseUrl, serviceKey, {
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+      });
+
+      let recipientIds: string[] = [];
+
+      if (inserted.audience === "All communities") {
+        const { data: profiles } = await adminClient
+          .from("profiles")
+          .select("id")
+          .eq("notifications_enabled", true)
+          .limit(10000);
+
+        recipientIds = (profiles ?? []).map((p) => p.id);
+      } else {
+        const { data: area } = await adminClient
+          .from("areas")
+          .select("id")
+          .eq("area_type", "barangay")
+          .eq("name", inserted.audience)
+          .maybeSingle();
+
+        if (area) {
+          const { data: followers } = await adminClient
+            .from("user_areas")
+            .select("user_id, profiles!inner(notifications_enabled)")
+            .eq("area_id", area.id)
+            .eq("notifications_enabled", true)
+            .eq("profiles.notifications_enabled", true);
+
+          recipientIds = (followers ?? []).map((f) => f.user_id);
+        }
+      }
+
+      const uniqueRecipientIds = Array.from(new Set(recipientIds));
+      if (uniqueRecipientIds.length > 0) {
+        const notificationMessage = `${inserted.audience}: ${inserted.title}`;
+        const chunkSize = 500;
+        for (let i = 0; i < uniqueRecipientIds.length; i += chunkSize) {
+          const chunk = uniqueRecipientIds.slice(i, i + chunkSize).map((userId) => ({
+            user_id: userId,
+            outage_id: inserted.outage_id ?? null,
+            update_id: inserted.id,
+            kind: "update" as const,
+            message: notificationMessage,
+          }));
+          await adminClient.from("notifications").insert(chunk);
+        }
+      }
+    } catch {
+      // Non-blocking: community update was already published
+    }
   }
 
   return NextResponse.json({ ok: true, update: inserted }, { status: 201 });

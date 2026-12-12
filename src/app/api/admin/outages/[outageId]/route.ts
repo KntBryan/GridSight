@@ -66,13 +66,26 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
           .eq("notifications_enabled", true);
 
         if (followers && followers.length > 0) {
-          const rows = followers.map((f) => ({
-            user_id: f.user_id,
-            outage_id: id.data,
-            kind: "outage_restored",
-            message: `Power appears to be restored in ${areaName}.`,
-          }));
-          await adminClient.from("notifications").upsert(rows, { onConflict: "user_id,outage_id,kind", ignoreDuplicates: true });
+          const { data: existing } = await adminClient
+            .from("notifications")
+            .select("user_id")
+            .eq("outage_id", id.data)
+            .eq("kind", "outage_restored")
+            .is("update_id", null);
+
+          const existingIds = new Set((existing ?? []).map((n) => n.user_id));
+          const rows = followers
+            .filter((f) => !existingIds.has(f.user_id))
+            .map((f) => ({
+              user_id: f.user_id,
+              outage_id: id.data,
+              kind: "outage_restored" as const,
+              message: `Power appears to be restored in ${areaName}.`,
+            }));
+
+          if (rows.length > 0) {
+            await adminClient.from("notifications").insert(rows);
+          }
         }
       }
     } catch {
