@@ -7,8 +7,8 @@
  * - Background Web Push notification delivery and click handling
  */
 
-const CACHE_NAME = "gridsight-shell-v1";
-const RUNTIME_CACHE = "gridsight-runtime-v1";
+const CACHE_NAME = "gridsight-shell-v2";
+const RUNTIME_CACHE = "gridsight-runtime-v2";
 const APP_SHELL = ["/"];
 
 /**
@@ -69,7 +69,7 @@ self.addEventListener("push", (event) => {
   const data = event.data?.json() ?? { title: "GridSight update", body: "An outage in your area changed." };
   event.waitUntil(self.registration.showNotification(data.title, {
     body: data.body,
-    icon: "/logo.png",
+    icon: "/icon-192.png",
     data: { url: data.url || "/" },
   }));
 });

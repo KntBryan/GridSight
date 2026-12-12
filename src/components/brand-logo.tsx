@@ -15,7 +15,7 @@ export function BrandLogo({ size = 32, className = "rounded-[9px]" }: BrandLogoP
       style={{ width: size, height: size }}
     >
       <Image
-        src="/logo.png"
+        src="/icon-512.png"
         alt="GridSight"
         fill
         sizes={`${size}px`}
