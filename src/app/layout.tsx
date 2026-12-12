@@ -14,6 +14,10 @@ export const metadata: Metadata = {
   description: "Community-powered outage reports for your area.",
   manifest: "/manifest.json",
   applicationName: "GridSight",
+  icons: {
+    icon: "/logo.png",
+    apple: "/logo.png",
+  },
 };
 
 export const viewport: Viewport = {

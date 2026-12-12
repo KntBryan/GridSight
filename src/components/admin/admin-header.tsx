@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, Zap, ClipboardList, Send, Users } from "lucide-react";
+import { ArrowLeft, ClipboardList, Send, Users } from "lucide-react";
 import { ThemeToggle, useTheme } from "@/components/preview/preview-theme";
+import { BrandLogo } from "@/components/brand-logo";
 
 /**
  * Component props for the administrative workspace header.
@@ -37,9 +38,7 @@ export function AdminHeader({ activePage }: AdminHeaderProps) {
           ======================================================== */}
       <div className="mx-auto hidden min-h-[70px] w-full max-w-[1240px] items-center justify-between gap-4 px-5 sm:px-8 md:flex">
         <Link href="/" className="flex items-center gap-2.5 text-inherit no-underline">
-          <span className="grid h-[34px] w-[34px] place-items-center rounded-xl bg-blue-600 text-white shadow-md shadow-blue-600/30">
-            <Zap size={18} fill="currentColor" />
-          </span>
+          <BrandLogo size={34} className="rounded-xl shadow-md shadow-blue-600/20" />
           <span className="grid gap-0.5 leading-tight">
             <strong className="font-heading text-[16px] font-bold">GridSight</strong>
             <small className={`text-[10.5px] font-medium ${isDark ? "text-white/50" : "text-slate-500"}`}>
@@ -121,9 +120,7 @@ export function AdminHeader({ activePage }: AdminHeaderProps) {
         {/* Top row: Brand + Live Dot + Map Link + Theme Toggle */}
         <div className="flex items-center justify-between gap-2">
           <Link href="/admin" className="flex items-center gap-2 min-w-0 text-inherit no-underline">
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-blue-600 text-white shadow-sm shadow-blue-600/30">
-              <Zap size={16} fill="currentColor" />
-            </span>
+            <BrandLogo size={32} className="rounded-xl shadow-sm shadow-blue-600/20" />
             <div className="flex flex-col min-w-0 leading-tight">
               <div className="flex items-center gap-1.5">
                 <span className="font-heading text-[14px] font-extrabold truncate">

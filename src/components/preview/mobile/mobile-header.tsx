@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
-  Zap,
   Bell,
   LogIn,
   Settings,
@@ -13,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { ThemeToggle, useTheme } from "../preview-theme";
+import { BrandLogo } from "@/components/brand-logo";
 
 /**
  * Component props for the mobile navigation header.
@@ -59,9 +59,7 @@ export function MobileHeader({ user, unreadCount, onSignOut }: MobileHeaderProps
       >
         {/* Brand logo & pilot status */}
         <Link href="/" className="flex items-center gap-2.5 min-w-0">
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#0d6edc] text-white shadow-md shadow-blue-500/25">
-            <Zap size={16} strokeWidth={2.5} fill="currentColor" />
-          </span>
+          <BrandLogo size={32} className="rounded-xl shadow-md shadow-blue-500/20" />
           <div className="flex flex-col min-w-0 leading-tight">
             <div className="flex items-center gap-1.5">
               <span className="font-heading text-[15px] font-extrabold tracking-tight truncate">

@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { User } from "@supabase/supabase-js";
-import { ArrowRight, ShieldCheck, Zap } from "lucide-react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 import { authHref, safeReturnPath } from "@/lib/auth/return-path.mjs";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { useTheme } from "@/components/preview/preview-theme";
+import { BrandLogo } from "@/components/brand-logo";
 
 export function useAuthenticatedUser() {
   const [user, setUser] = useState<User | null>(null);
@@ -171,8 +172,8 @@ export function AuthGatePanel({
           aria-hidden="true"
         />
         <div className="relative">
-          <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0d6edc] text-white shadow-[0_8px_24px_rgba(13,110,220,0.35)]">
-            <Zap size={22} fill="currentColor" aria-hidden="true" />
+          <div className="mb-5">
+            <BrandLogo size={48} className="rounded-2xl shadow-[0_8px_24px_rgba(13,110,220,0.3)]" />
           </div>
           <p className={`mb-2 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] ${
             isDark ? "text-blue-300" : "text-blue-700"

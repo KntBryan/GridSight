@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowRight, MapPin, Map, ShieldCheck, Zap } from "lucide-react";
+import { ArrowRight, MapPin, Map, ShieldCheck } from "lucide-react";
 import { useTheme } from "./preview-theme";
+import { BrandLogo } from "@/components/brand-logo";
 
 interface PreviewLandingProps {
   onGoToMap: () => void;
@@ -242,9 +243,7 @@ export function PreviewLanding({ onGoToMap, onOpenReport, onGoToUpdates }: Previ
           <div className="flex flex-col gap-10 md:flex-row md:justify-between">
             <div className="max-w-sm">
               <div className="flex items-center gap-3">
-                <div className="grid h-8 w-8 place-items-center rounded-lg bg-[#0d6edc] text-white">
-                  <Zap size={16} strokeWidth={2.4} fill="currentColor" />
-                </div>
+                <BrandLogo size={32} className="rounded-lg" />
                 <span className={`font-heading text-[17px] font-bold ${isDark ? "text-white" : "text-slate-100"}`}>GridSight</span>
               </div>
               <p className={`mt-4 text-[13px] leading-relaxed ${isDark ? "text-white/45" : "text-slate-400"}`}>

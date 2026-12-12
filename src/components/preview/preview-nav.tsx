@@ -4,7 +4,6 @@ import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  Zap,
   MapPin,
   Bell,
   UserRound,
@@ -23,6 +22,7 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { MobileHeader } from "./mobile/mobile-header";
 import { MobileBottomNav } from "./mobile/mobile-bottom-nav";
 import { MobileReportFab } from "./mobile/mobile-report-fab";
+import { BrandLogo } from "@/components/brand-logo";
 
 /**
  * Available active navigation views in the public citizen portal.
@@ -222,9 +222,7 @@ export function PreviewNav({ currentTab, onSelectTab, onOpenReport }: PreviewNav
             onClick={() => handleTabSelect("home")}
             className="flex items-center gap-2.5 sm:gap-3 text-left focus:outline-none shrink-0"
           >
-            <div className="grid h-[32px] w-[32px] sm:h-[34px] sm:w-[34px] place-items-center rounded-[9px] bg-[#0d6edc] text-white shadow-[0_4px_14px_rgba(13,110,220,0.4)]">
-              <Zap size={18} strokeWidth={2.4} fill="currentColor" />
-            </div>
+            <BrandLogo size={34} className="rounded-[9px] shadow-[0_4px_14px_rgba(13,110,220,0.28)]" />
             <div>
               <div
                 className={`font-heading text-[16px] sm:text-[17px] font-extrabold tracking-[-0.02em] ${

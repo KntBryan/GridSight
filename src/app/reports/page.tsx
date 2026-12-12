@@ -23,6 +23,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { ThemeProvider, ThemeToggle, useTheme } from "@/components/preview/preview-theme";
+import { BrandLogo } from "@/components/brand-logo";
 import { PreviewReportModal } from "@/components/preview/preview-report-modal";
 import { ProtectedPage } from "@/components/auth/auth-gate";
 import { authHref } from "@/lib/auth/return-path.mjs";
@@ -231,9 +232,7 @@ function ReportsPageInner() {
             </Link>
 
             <Link href="/" className="flex items-center gap-2 min-w-0 text-inherit no-underline">
-              <div className="grid h-7 w-7 sm:h-[28px] sm:w-[28px] shrink-0 place-items-center rounded-lg bg-[#0d6edc] text-white shadow-xs">
-                <Zap size={14} fill="currentColor" />
-              </div>
+              <BrandLogo size={28} className="rounded-lg" />
               <span className="font-heading text-[14.5px] sm:text-[15px] font-bold tracking-tight truncate">
                 GridSight
               </span>

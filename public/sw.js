@@ -69,7 +69,7 @@ self.addEventListener("push", (event) => {
   const data = event.data?.json() ?? { title: "GridSight update", body: "An outage in your area changed." };
   event.waitUntil(self.registration.showNotification(data.title, {
     body: data.body,
-    icon: "/icon.svg",
+    icon: "/logo.png",
     data: { url: data.url || "/" },
   }));
 });
