@@ -12,6 +12,7 @@ import { PreviewDashboardView } from "@/components/preview/preview-dashboard-vie
 import { PreviewReportModal } from "@/components/preview/preview-report-modal";
 import { AuthGatePanel, useAuthenticatedUser } from "@/components/auth/auth-gate";
 import { authHref, safeReturnPath } from "@/lib/auth/return-path.mjs";
+import { AnimatePresence, MOTION_DURATION, MOTION_EASE, m } from "@/components/ui/motion";
 
 interface AuthGateRequest {
   returnTo: string;
@@ -195,18 +196,25 @@ function PreviewPageInner() {
       }`}
     >
       {/* Toast Notification */}
-      {toastMessage && (
-        <div
-          className={`fixed bottom-6 right-6 z-[2000] flex items-center gap-3 rounded-xl border px-4 py-3 text-[13px] shadow-2xl backdrop-blur-md ${
-            isDark
-              ? "border-blue-500/30 bg-[#0b1a2e] text-white"
-              : "border-blue-200 bg-white text-slate-800 shadow-blue-100"
-          }`}
-        >
-          <span className="h-2 w-2 rounded-full bg-blue-400 animate-pulse" />
-          <span>{toastMessage}</span>
-        </div>
-      )}
+      <AnimatePresence>
+        {toastMessage && (
+          <m.div
+            key="preview-toast"
+            initial={{ opacity: 0, y: 12, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.97, transition: { duration: MOTION_DURATION.fast, ease: MOTION_EASE.exit } }}
+            transition={{ duration: MOTION_DURATION.base, ease: MOTION_EASE.spring }}
+            className={`fixed bottom-6 right-6 z-[2000] flex items-center gap-3 rounded-xl border px-4 py-3 text-[13px] shadow-2xl backdrop-blur-md ${
+              isDark
+                ? "border-blue-500/30 bg-[#0b1a2e] text-white"
+                : "border-blue-200 bg-white text-slate-800 shadow-blue-100"
+            }`}
+          >
+            <span className="h-2 w-2 rounded-full bg-blue-400 animate-pulse" />
+            <span>{toastMessage}</span>
+          </m.div>
+        )}
+      </AnimatePresence>
 
       {/* Navigation & Header */}
       <PreviewNav
@@ -217,30 +225,32 @@ function PreviewPageInner() {
 
       {/* Active View Container */}
       <main className="pb-24 md:pb-0">
-        {visibleTab === "home" && (
-          <PreviewLanding
-            onGoToMap={() => selectTab("map")}
-            onOpenReport={openReport}
-            onGoToUpdates={() => selectTab("updates")}
-          />
-        )}
+        <div key={visibleTab} className="animate-fade-in">
+          {visibleTab === "home" && (
+            <PreviewLanding
+              onGoToMap={() => selectTab("map")}
+              onOpenReport={openReport}
+              onGoToUpdates={() => selectTab("updates")}
+            />
+          )}
 
-        {visibleTab === "map" && (
-          <PreviewMapView
-            outages={outages}
-            onOpenReport={openReport}
-          />
-        )}
+          {visibleTab === "map" && (
+            <PreviewMapView
+              outages={outages}
+              onOpenReport={openReport}
+            />
+          )}
 
-        {visibleTab === "updates" && <PreviewUpdatesView />}
+          {visibleTab === "updates" && <PreviewUpdatesView />}
 
-        {visibleTab === "dashboard" && (
-          <PreviewDashboardView
-            outages={outages}
-            onOpenReport={openReport}
-            onGoToMap={() => selectTab("map")}
-          />
-        )}
+          {visibleTab === "dashboard" && (
+            <PreviewDashboardView
+              outages={outages}
+              onOpenReport={openReport}
+              onGoToMap={() => selectTab("map")}
+            />
+          )}
+        </div>
       </main>
 
       {/* Report Modal */}
@@ -251,18 +261,21 @@ function PreviewPageInner() {
         onAuthRequired={redirectForExpiredReportSession}
       />
 
-      {authGate && (
-        <AuthGatePanel
-          returnTo={authGate.returnTo}
-          title={authGate.title}
-          description={authGate.description}
-          onClose={() => {
-            setAuthGate(null);
-            setCurrentTab("home");
-            window.history.replaceState(null, "", window.location.pathname);
-          }}
-        />
-      )}
+      <AnimatePresence>
+        {authGate && (
+          <AuthGatePanel
+            key="auth-gate"
+            returnTo={authGate.returnTo}
+            title={authGate.title}
+            description={authGate.description}
+            onClose={() => {
+              setAuthGate(null);
+              setCurrentTab("home");
+              window.history.replaceState(null, "", window.location.pathname);
+            }}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

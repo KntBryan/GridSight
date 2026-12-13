@@ -79,7 +79,7 @@ export function MobileBottomNav({
             <Link
               key={item.id}
               href={item.href}
-              className={`flex flex-col items-center justify-center min-w-[64px] py-1 transition-transform active:scale-90 ${
+              className={`flex flex-col items-center justify-center min-w-[64px] py-1 rounded-xl transition-transform duration-fast ease-enter active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0d6edc] ${
                 isDark
                   ? "text-white/60 hover:text-white"
                   : "text-slate-500 hover:text-slate-900"
@@ -100,7 +100,7 @@ export function MobileBottomNav({
             key={item.id}
             type="button"
             onClick={() => onSelectTab(item.id as PreviewTab)}
-            className={`flex flex-col items-center justify-center min-w-[64px] py-1 transition-all active:scale-90 ${
+            className={`flex flex-col items-center justify-center min-w-[64px] py-1 rounded-xl transition-all duration-fast ease-enter active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0d6edc] ${
               isActive
                 ? isDark
                   ? "text-blue-400 font-semibold"

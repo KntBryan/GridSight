@@ -3,6 +3,8 @@
 import { Zap, Clock, ShieldCheck, MapPin, Activity, AlertCircle } from "lucide-react";
 import type { MapOutage } from "@/components/outage-map";
 import { useTheme } from "./preview-theme";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 interface PreviewDashboardViewProps {
   outages: MapOutage[];
@@ -73,14 +75,17 @@ export function PreviewDashboardView({
           </p>
         </div>
 
-        <button
+        <Button
           type="button"
+          variant="primary"
+          size="md"
+          isDark={isDark}
           onClick={onOpenReport}
-          className="hidden md:inline-flex items-center gap-2 rounded-full bg-[#0d6edc] px-5 py-2.5 text-[13px] font-semibold text-white shadow-[0_10px_25px_-10px_rgba(13,110,220,0.8)] transition hover:bg-[#0b5ec0] self-start sm:self-auto"
+          className="hidden md:inline-flex rounded-full px-5 py-2.5 self-start sm:self-auto"
         >
           <Zap size={15} strokeWidth={2.4} />
           <span>Report an outage</span>
-        </button>
+        </Button>
       </div>
 
       {/* 3 Metric Stat Cards */}
@@ -111,11 +116,11 @@ export function PreviewDashboardView({
             icon: <Activity size={16} className="text-purple-500" />,
           },
         ].map((card) => (
-          <div
+          <Card
             key={card.label}
-            className={`rounded-2xl border p-4 sm:p-5 transition-colors ${
-              isDark ? "border-white/10 bg-[#0b1a2e]" : "border-slate-200 bg-white shadow-sm"
-            }`}
+            interactive
+            isDark={isDark}
+            className="p-4 sm:p-5"
           >
             <div className={`flex items-center justify-between text-[12px] font-medium ${
               isDark ? "text-white/50" : "text-slate-500"
@@ -136,14 +141,12 @@ export function PreviewDashboardView({
             <p className={`mt-1 text-[11.5px] ${isDark ? "text-white/40" : "text-slate-500"}`}>
               {card.sub}
             </p>
-          </div>
+          </Card>
         ))}
       </div>
 
       {/* Reports Tracking Table */}
-      <div className={`rounded-2xl border overflow-hidden transition-colors ${
-        isDark ? "border-white/10 bg-[#0b1a2e]" : "border-slate-200 bg-white shadow-sm"
-      }`}>
+      <Card isDark={isDark} className="overflow-hidden">
         <div className={`p-6 border-b flex items-center justify-between ${
           isDark ? "border-white/[0.08]" : "border-slate-100"
         }`}>
@@ -263,7 +266,7 @@ export function PreviewDashboardView({
             </tbody>
           </table>
         </div>
-      </div>
+      </Card>
     </div>
   );
 }

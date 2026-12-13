@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { ThemeToggle, useTheme } from "../preview-theme";
 import { BrandLogo } from "@/components/brand-logo";
+import { AnimatePresence, MOTION_DURATION, MOTION_EASE, m } from "@/components/ui/motion";
 
 /**
  * Component props for the mobile navigation header.
@@ -127,20 +128,31 @@ export function MobileHeader({ user, unreadCount, onSignOut }: MobileHeaderProps
       </header>
 
       {/* Mobile Profile Bottom Sheet / Drawer */}
-      {profileDrawerOpen && user && (
-        <div
-          className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 backdrop-blur-xs md:hidden animate-in fade-in duration-150"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setProfileDrawerOpen(false);
-          }}
-        >
-          <div
-            className={`w-full max-h-[85vh] overflow-y-auto rounded-t-2xl border-t p-5 shadow-2xl transition-transform ${
-              isDark
-                ? "border-white/10 bg-[#0b1a2e] text-white"
-                : "border-slate-200 bg-white text-slate-900"
-            } pb-[max(env(safe-area-inset-bottom,0px),20px)]`}
+      <AnimatePresence>
+        {profileDrawerOpen && user && (
+          <m.div
+            key="mobile-profile-sheet-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: MOTION_DURATION.fast, ease: MOTION_EASE.exit } }}
+            transition={{ duration: MOTION_DURATION.base, ease: MOTION_EASE.enter }}
+            className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 backdrop-blur-xs md:hidden"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setProfileDrawerOpen(false);
+            }}
           >
+            <m.div
+              key="mobile-profile-sheet-panel"
+              initial={{ opacity: 0, y: 28 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 24, transition: { duration: MOTION_DURATION.fast, ease: MOTION_EASE.exit } }}
+              transition={{ duration: MOTION_DURATION.base, ease: MOTION_EASE.enter }}
+              className={`w-full max-h-[85vh] overflow-y-auto rounded-t-2xl border-t p-5 shadow-2xl ${
+                isDark
+                  ? "border-white/10 bg-[#0b1a2e] text-white"
+                  : "border-slate-200 bg-white text-slate-900"
+              } pb-[max(env(safe-area-inset-bottom,0px),20px)]`}
+            >
             {/* Header: User Profile Info */}
             <div className="flex items-start justify-between border-b pb-4 dark:border-white/10 border-slate-100">
               <div className="flex items-center gap-3">
@@ -238,9 +250,10 @@ export function MobileHeader({ user, unreadCount, onSignOut }: MobileHeaderProps
                 </button>
               </div>
             )}
-          </div>
-        </div>
-      )}
+            </m.div>
+          </m.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

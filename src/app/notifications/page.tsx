@@ -12,12 +12,14 @@ import {
   Zap,
   Megaphone,
   CircleX,
-  LoaderCircle,
 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { ThemeProvider, ThemeToggle, useTheme } from "@/components/preview/preview-theme";
 import { ProtectedPage } from "@/components/auth/auth-gate";
 import { BrandLogo } from "@/components/brand-logo";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { SkeletonList } from "@/components/ui/skeleton";
 
 type NotificationItem = {
   id: string;
@@ -153,19 +155,18 @@ function NotificationsPageInner() {
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <ThemeToggle />
             {unreadCount > 0 && (
-              <button
+              <Button
                 type="button"
+                variant="secondary"
+                size="sm"
+                isDark={isDark}
                 onClick={() => void markAllRead()}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 sm:px-3.5 py-1.5 text-[11.5px] sm:text-[12px] font-semibold transition active:scale-95 ${
-                  isDark
-                    ? "border-white/15 bg-white/[0.06] text-white/80 hover:bg-white/15 hover:text-white"
-                    : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100 hover:text-slate-900 shadow-sm"
-                }`}
+                className="rounded-full px-3 sm:px-3.5 py-1.5 text-[11.5px] sm:text-[12px]"
               >
                 <CheckCheck size={14} />
                 <span className="hidden sm:inline">Mark all read</span>
                 <span className="sm:hidden">Read all</span>
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -198,18 +199,9 @@ function NotificationsPageInner() {
         </div>
 
         {/* Card Panel */}
-        <div
-          className={`rounded-2xl border transition shadow-sm overflow-hidden ${
-            isDark ? "border-white/10 bg-[#0b1a2e]" : "border-slate-200 bg-white"
-          }`}
-        >
+        <Card isDark={isDark} className="overflow-hidden">
           {loading ? (
-            <div className="flex items-center justify-center py-20 gap-3">
-              <LoaderCircle size={20} className="animate-spin text-blue-500" />
-              <span className={`text-[13.5px] ${isDark ? "text-white/60" : "text-slate-500"}`}>
-                Loading notifications…
-              </span>
-            </div>
+            <SkeletonList rows={5} isDark={isDark} className="border-0 rounded-none shadow-none" />
           ) : message ? (
             <div className="p-12 text-center">
               <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-blue-500/15 text-blue-400">
@@ -247,10 +239,11 @@ function NotificationsPageInner() {
             </div>
           ) : (
             <div className="divide-y divide-white/[0.06]">
-              {items.map((item) => (
+              {items.map((item, idx) => (
                 <div
                   key={item.id}
-                  className={`p-4 sm:p-5 flex items-start justify-between gap-4 transition ${
+                  style={{ animationDelay: `${Math.min(idx, 8) * 35}ms` }}
+                  className={`p-4 sm:p-5 flex items-start justify-between gap-4 transition-colors duration-fast ease-enter animate-rise-in ${
                     !item.is_read
                       ? isDark
                         ? "bg-blue-500/[0.06]"
@@ -284,23 +277,22 @@ function NotificationsPageInner() {
                   </div>
 
                   {!item.is_read && (
-                    <button
+                    <Button
                       type="button"
+                      variant="secondary"
+                      size="sm"
+                      isDark={isDark}
                       onClick={() => void markRead(item.id)}
-                      className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-                        isDark
-                          ? "bg-white/10 text-white hover:bg-white/20"
-                          : "bg-slate-200 text-slate-700 hover:bg-slate-300"
-                      }`}
+                      className="shrink-0 min-h-[30px] rounded-lg px-2.5 py-1 text-xs"
                     >
                       Mark read
-                    </button>
+                    </Button>
                   )}
                 </div>
               ))}
             </div>
           )}
-        </div>
+        </Card>
       </main>
     </div>
   );

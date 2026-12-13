@@ -17,7 +17,6 @@ import {
   CheckCircle2,
   AlertCircle,
   XCircle,
-  LoaderCircle,
   Camera,
   X,
   ExternalLink,
@@ -26,6 +25,11 @@ import { ThemeProvider, ThemeToggle, useTheme } from "@/components/preview/previ
 import { BrandLogo } from "@/components/brand-logo";
 import { PreviewReportModal } from "@/components/preview/preview-report-modal";
 import { ProtectedPage } from "@/components/auth/auth-gate";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { SkeletonList } from "@/components/ui/skeleton";
+import { AnimatePresence, MOTION_DURATION, MOTION_EASE, m } from "@/components/ui/motion";
 import { authHref } from "@/lib/auth/return-path.mjs";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
@@ -195,18 +199,25 @@ function ReportsPageInner() {
       }`}
     >
       {/* Toast Notification */}
-      {toastMessage && (
-        <div
-          className={`fixed bottom-6 right-6 z-[2000] flex items-center gap-3 rounded-xl border px-4 py-3 text-[13px] shadow-2xl backdrop-blur-md ${
-            isDark
-              ? "border-blue-500/30 bg-[#0b1a2e] text-white"
-              : "border-blue-200 bg-white text-slate-800 shadow-blue-100"
-          }`}
-        >
-          <span className="h-2 w-2 rounded-full bg-blue-400 animate-pulse" />
-          <span>{toastMessage}</span>
-        </div>
-      )}
+      <AnimatePresence>
+        {toastMessage && (
+          <m.div
+            key="reports-toast"
+            initial={{ opacity: 0, y: 12, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.97, transition: { duration: MOTION_DURATION.fast, ease: MOTION_EASE.exit } }}
+            transition={{ duration: MOTION_DURATION.base, ease: MOTION_EASE.spring }}
+            className={`fixed bottom-6 right-6 z-[2000] flex items-center gap-3 rounded-xl border px-4 py-3 text-[13px] shadow-2xl backdrop-blur-md ${
+              isDark
+                ? "border-blue-500/30 bg-[#0b1a2e] text-white"
+                : "border-blue-200 bg-white text-slate-800 shadow-blue-100"
+            }`}
+          >
+            <span className="h-2 w-2 rounded-full bg-blue-400 animate-pulse" />
+            <span>{toastMessage}</span>
+          </m.div>
+        )}
+      </AnimatePresence>
 
       {/* Top Header */}
       <header
@@ -241,14 +252,17 @@ function ReportsPageInner() {
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <ThemeToggle />
-            <button
+            <Button
               type="button"
+              variant="primary"
+              size="sm"
+              isDark={isDark}
               onClick={() => setReportModalOpen(true)}
-              className="hidden sm:inline-flex items-center gap-2 rounded-full bg-[#0d6edc] px-4 py-2 text-[12.5px] font-semibold text-white shadow-[0_4px_16px_rgba(13,110,220,0.35)] transition hover:bg-[#0b5ec0]"
+              className="hidden sm:inline-flex rounded-full px-4 py-2 text-[12.5px]"
             >
               <Plus size={14} />
               <span>New report</span>
-            </button>
+            </Button>
           </div>
         </div>
       </header>
@@ -273,24 +287,21 @@ function ReportsPageInner() {
             </p>
           </div>
 
-          <button
+          <Button
             type="button"
+            variant="primary"
+            size="md"
+            isDark={isDark}
             onClick={() => setReportModalOpen(true)}
-            className="inline-flex sm:hidden items-center justify-center gap-2 rounded-full bg-[#0d6edc] px-4 py-2.5 text-[13px] font-semibold text-white shadow-[0_4px_16px_rgba(13,110,220,0.35)]"
+            className="inline-flex sm:hidden rounded-full px-4 py-2.5 text-[13px]"
           >
             <Plus size={14} />
             <span>New report</span>
-          </button>
+          </Button>
         </div>
 
         {/* Card Panel */}
-        <div
-          className={`rounded-2xl border transition shadow-sm overflow-hidden ${
-            isDark
-              ? "border-white/10 bg-[#0b1a2e]"
-              : "border-slate-200 bg-white"
-          }`}
-        >
+        <Card isDark={isDark} className="overflow-hidden">
           {/* Filter Bar & Search */}
           <div
             className={`p-4 border-b flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between ${
@@ -347,27 +358,19 @@ function ReportsPageInner() {
                   isDark ? "text-white/40" : "text-slate-400"
                 }`}
               />
-              <input
+              <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search your reports…"
-                className={`h-9 w-full rounded-xl border pl-9 pr-3 text-[12.5px] outline-none transition focus:border-blue-500 ${
-                  isDark
-                    ? "border-white/10 bg-[#081524] text-white placeholder-white/30"
-                    : "border-slate-200 bg-slate-50 text-slate-900 placeholder-slate-400 focus:bg-white"
-                }`}
+                isDark={isDark}
+                className="h-9 pl-9 pr-3 text-[12.5px]"
               />
             </div>
           </div>
 
           {/* Table / List Body */}
           {loading ? (
-            <div className="flex items-center justify-center py-20 gap-3">
-              <LoaderCircle size={20} className="animate-spin text-blue-500" />
-              <span className={`text-[13.5px] ${isDark ? "text-white/60" : "text-slate-500"}`}>
-                Loading your report history…
-              </span>
-            </div>
+            <SkeletonList rows={4} isDark={isDark} className="border-0 rounded-none shadow-none" />
           ) : errorMsg ? (
             <div className="p-12 text-center">
               <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-blue-500/15 text-blue-400">
@@ -398,26 +401,35 @@ function ReportsPageInner() {
                   ? "Every signal you share helps neighbors and city staff track outages across Surigao City."
                   : "No reports match your current filter or search criteria."}
               </p>
-              <button
+              <Button
                 type="button"
+                variant="primary"
+                size="md"
+                isDark={isDark}
                 onClick={() => setReportModalOpen(true)}
-                className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#0d6edc] px-5 py-2 text-[13px] font-semibold text-white shadow-[0_4px_16px_rgba(13,110,220,0.35)] transition hover:bg-[#0b5ec0]"
+                className="mt-5 rounded-full px-5 py-2 text-[13px]"
               >
                 <Plus size={14} />
                 <span>Report an outage</span>
-              </button>
+              </Button>
             </div>
           ) : (
             <div className="divide-y divide-white/[0.06]">
-              {filteredReports.map((report) => {
-                const area = report.areas?.[0];
-                return (
-                  <div
-                    key={report.id}
-                    className={`p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 transition ${
-                      isDark ? "hover:bg-white/[0.02]" : "hover:bg-slate-50"
-                    }`}
-                  >
+              <AnimatePresence initial={false} mode="popLayout">
+                {filteredReports.map((report) => {
+                  const area = report.areas?.[0];
+                  return (
+                    <m.div
+                      key={report.id}
+                      layout="position"
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6, transition: { duration: MOTION_DURATION.fast, ease: MOTION_EASE.exit } }}
+                      transition={{ duration: MOTION_DURATION.base, ease: MOTION_EASE.enter }}
+                      className={`p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 transition-colors duration-fast ease-enter ${
+                        isDark ? "hover:bg-white/[0.02]" : "hover:bg-slate-50"
+                      }`}
+                    >
                     <div className="space-y-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className={`font-heading text-[15px] font-bold ${isDark ? "text-white" : "text-slate-900"}`}>
@@ -456,31 +468,28 @@ function ReportsPageInner() {
 
                     {report.photo_path && (
                       <div className="shrink-0 self-start sm:self-center">
-                        <button
+                        <Button
                           type="button"
+                          variant="secondary"
+                          size="sm"
+                          isDark={isDark}
+                          loading={photoLoadingId === report.id}
                           onClick={() => handleViewPhoto(report)}
                           disabled={photoLoadingId === report.id}
-                          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition active:scale-95 ${
-                            isDark
-                              ? "border-white/10 bg-[#081524] text-white hover:bg-white/[0.06]"
-                              : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
-                          }`}
+                          className="text-xs"
                         >
-                          {photoLoadingId === report.id ? (
-                            <LoaderCircle size={13} className="animate-spin text-blue-400" />
-                          ) : (
-                            <Camera size={13} className="text-blue-500" />
-                          )}
+                          <Camera size={13} className="text-blue-500" />
                           <span>View photo</span>
-                        </button>
+                        </Button>
                       </div>
                     )}
-                  </div>
-                );
-              })}
+                    </m.div>
+                  );
+                })}
+              </AnimatePresence>
             </div>
           )}
-        </div>
+        </Card>
       </main>
 
       {/* Report Modal */}
@@ -492,17 +501,28 @@ function ReportsPageInner() {
       />
 
       {/* Photo Lightbox Modal */}
-      {activePhotoModal && (
-        <div
-          className="fixed inset-0 z-[1100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
-          onClick={() => setActivePhotoModal(null)}
-        >
-          <div
-            className={`relative max-w-2xl w-full max-h-[90vh] flex flex-col rounded-2xl overflow-hidden border shadow-2xl ${
-              isDark ? "bg-[#0b1a2e] border-white/15 text-white" : "bg-white border-slate-200 text-slate-900"
-            }`}
-            onClick={(e) => e.stopPropagation()}
+      <AnimatePresence>
+        {activePhotoModal && (
+          <m.div
+            key="reports-photo-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: MOTION_DURATION.fast, ease: MOTION_EASE.exit } }}
+            transition={{ duration: MOTION_DURATION.base, ease: MOTION_EASE.enter }}
+            className="fixed inset-0 z-[1100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+            onClick={() => setActivePhotoModal(null)}
           >
+            <m.div
+              key="reports-photo-panel"
+              initial={{ opacity: 0, y: 12, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 8, scale: 0.98, transition: { duration: MOTION_DURATION.fast, ease: MOTION_EASE.exit } }}
+              transition={{ duration: MOTION_DURATION.base, ease: MOTION_EASE.enter }}
+              className={`relative max-w-2xl w-full max-h-[90vh] flex flex-col rounded-2xl overflow-hidden border shadow-2xl ${
+                isDark ? "bg-[#0b1a2e] border-white/15 text-white" : "bg-white border-slate-200 text-slate-900"
+              }`}
+              onClick={(e) => e.stopPropagation()}
+            >
             <div className={`flex items-center justify-between px-4 py-3 border-b ${
               isDark ? "border-white/10" : "border-slate-200"
             }`}>
@@ -543,9 +563,10 @@ function ReportsPageInner() {
                 <ExternalLink size={12} />
               </a>
             </div>
-          </div>
-        </div>
-      )}
+            </m.div>
+          </m.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

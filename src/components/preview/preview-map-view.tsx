@@ -6,6 +6,7 @@ import { Search, Zap } from "lucide-react";
 import type { MapOutage } from "@/components/outage-map";
 import { SURIGAO_CITY_BARANGAYS } from "@/lib/surigao-city-barangays";
 import { useTheme } from "./preview-theme";
+import { Button } from "@/components/ui/button";
 
 const PreviewLeafletMap = dynamic(() => import("./preview-leaflet-map"), {
   ssr: false,
@@ -62,14 +63,17 @@ export function PreviewMapView({ outages, onOpenReport }: PreviewMapViewProps) {
           </p>
         </div>
 
-        <button
+        <Button
           type="button"
+          variant="primary"
+          size="md"
+          isDark={isDark}
           onClick={onOpenReport}
-          className="hidden md:inline-flex items-center gap-2 rounded-full bg-[#0d6edc] px-5 py-2.5 text-[13px] font-semibold text-white shadow-[0_10px_25px_-10px_rgba(13,110,220,0.8)] transition hover:bg-[#0b5ec0] self-start sm:self-auto"
+          className="hidden md:inline-flex rounded-full px-5 py-2.5 self-start sm:self-auto"
         >
           <Zap size={15} strokeWidth={2.4} />
           <span>Report an outage</span>
-        </button>
+        </Button>
       </div>
 
       {/* Search Bar with Autocomplete */}
@@ -101,7 +105,7 @@ export function PreviewMapView({ outages, onOpenReport }: PreviewMapViewProps) {
         </div>
 
         {filteredBarangays.length > 0 && (
-          <ul className={`absolute z-[600] mt-1.5 w-full overflow-hidden rounded-xl border shadow-2xl ${
+          <ul className={`absolute z-[600] mt-1.5 w-full overflow-hidden rounded-xl border shadow-2xl animate-rise-in ${
             isDark
               ? "border-white/10 bg-[#0d1f38] text-white"
               : "border-slate-200 bg-white text-slate-900"

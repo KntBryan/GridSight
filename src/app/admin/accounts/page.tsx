@@ -2,10 +2,12 @@
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
-import { LoaderCircle } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { AdminHeader } from "@/components/admin/admin-header";
 import { ThemeProvider, useTheme } from "@/components/preview/preview-theme";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { SkeletonCard, SkeletonTable } from "@/components/ui/skeleton";
 
 type Account = { id: string; name: string; email: string; role: "user" | "admin"; created_at: string };
 type AuditEntry = { id: number; actor_id: string | null; actor_label: string | null; target_id: string | null; action: string; created_at: string };
@@ -13,6 +15,7 @@ type TotpSetup = { step: "verify-existing" | "enroll"; factorId: string; qrCode?
 
 function AdminAccountsPageInner() {
   const { theme } = useTheme();
+  const isDark = theme === "dark";
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [audit, setAudit] = useState<AuditEntry[]>([]);
   const [email, setEmail] = useState("");
@@ -156,8 +159,8 @@ function AdminAccountsPageInner() {
       <AdminHeader activePage="accounts" />
       <div className="admin-content">
         <div className="admin-heading"><div><span className="eyebrow">ACCESS CONTROL</span><h1>Administrator accounts</h1><p>Invite staff, manage confirmed accounts, and review role-change history.</p></div></div>
-        {error && <div className="admin-error" role="alert">{error}</div>}
-        {message && <div className="admin-success" role="status">{message}</div>}
+        {error && <div className="admin-error animate-fade-in" role="alert">{error}</div>}
+        {message && <div className="admin-success animate-fade-in" role="status">{message}</div>}
         {mfaRequired ? (
           <section className="review-panel">
             <div className="review-toolbar"><div><span className="panel-kicker">MULTI-FACTOR AUTHENTICATION</span><h2>{setup?.step === "verify-existing" ? "Verify your current authenticator" : setup?.step === "enroll" ? "Add an authenticator to this phone" : "Set up an authenticator"}</h2></div></div>
@@ -172,15 +175,18 @@ function AdminAccountsPageInner() {
             ) : <button className="account-primary-button" disabled={busy} onClick={() => void enableMfa()}>{busy ? "Starting…" : "Set up an authenticator"}</button>}
           </section>
         ) : loading ? (
-          <div className="admin-loading"><LoaderCircle size={18} className="loading-icon" /> Loading administrator accounts</div>
+          <div className="mt-5 space-y-5">
+            <SkeletonCard isDark={isDark} />
+            <SkeletonTable rows={4} columns={4} isDark={isDark} />
+          </div>
         ) : (
           <>
             <section className="review-panel">
               <div className="review-toolbar"><div><span className="panel-kicker">INVITATIONS</span><h2>Invite staff</h2></div></div>
               <form className="account-invite-form" onSubmit={(event) => void handleInvite(event)}>
                 <label htmlFor="admin-invite-email">Staff email</label>
-                <input id="admin-invite-email" type="email" autoComplete="email" maxLength={254} required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="staff@example.com" />
-                <button className="account-primary-button" disabled={busy}>{busy ? "Sending…" : "Send invitation"}</button>
+                <Input id="admin-invite-email" type="email" autoComplete="email" maxLength={254} required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="staff@example.com" isDark={isDark} className="flex-1 h-[42px]" />
+                <Button type="submit" variant="primary" size="md" loading={busy} loadingText="Sending…" disabled={busy} isDark={isDark}>Send invitation</Button>
               </form>
               <p className="admin-footnote">Invitations create regular-user accounts. Promote the account below only after the invitee confirms their email.</p>
             </section>

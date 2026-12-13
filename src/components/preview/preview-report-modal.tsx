@@ -5,6 +5,9 @@ import { X, Send, MapPin, Camera, ShieldCheck, Check, AlertCircle } from "lucide
 import { SURIGAO_CITY_BARANGAYS } from "@/lib/surigao-city-barangays";
 import { queueReport } from "@/lib/offline-queue";
 import { useTheme } from "./preview-theme";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/input";
+import { AnimatePresence, MOTION_DURATION, MOTION_EASE, m } from "@/components/ui/motion";
 
 interface PreviewReportModalProps {
   isOpen: boolean;
@@ -84,8 +87,6 @@ export function PreviewReportModal({
     }
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, submitting, onClose]);
-
-  if (!isOpen) return null;
 
   function handlePhotoSelect(file: File) {
     setSubmitError("");
@@ -205,21 +206,33 @@ export function PreviewReportModal({
   }
 
   return (
-    /* Overlay */
-    <div
-      className={`fixed inset-0 z-[1000] flex items-center justify-center p-4 backdrop-blur-sm transition-colors duration-300 ${
-        isDark ? "bg-black/75" : "bg-slate-900/50"
-      }`}
-      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
-    >
-      {/* Modal Panel */}
-      <div
-        className={`relative w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-2xl border shadow-2xl transition-colors duration-300 ${
-          isDark
-            ? "border-white/15 bg-[#0b1a2e] text-white"
-            : "border-slate-200 bg-white text-slate-900"
-        }`}
-      >
+    <AnimatePresence>
+      {isOpen && (
+        /* Overlay */
+        <m.div
+          key="report-modal-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0, transition: { duration: MOTION_DURATION.fast, ease: MOTION_EASE.exit } }}
+          transition={{ duration: MOTION_DURATION.base, ease: MOTION_EASE.enter }}
+          className={`fixed inset-0 z-[1000] flex items-center justify-center p-4 backdrop-blur-sm transition-colors duration-300 ${
+            isDark ? "bg-black/75" : "bg-slate-900/50"
+          }`}
+          onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+        >
+          {/* Modal Panel */}
+          <m.div
+            key="report-modal-panel"
+            initial={{ opacity: 0, y: 12, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.98, transition: { duration: MOTION_DURATION.fast, ease: MOTION_EASE.exit } }}
+            transition={{ duration: MOTION_DURATION.base, ease: MOTION_EASE.enter }}
+            className={`relative w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-2xl border shadow-2xl transition-colors duration-300 ${
+              isDark
+                ? "border-white/15 bg-[#0b1a2e] text-white"
+                : "border-slate-200 bg-white text-slate-900"
+            }`}
+          >
         {/* Modal Header */}
         <div
           className={`sticky top-0 z-10 flex items-center justify-between border-b px-4 sm:px-6 py-3.5 sm:py-4 backdrop-blur-md ${
@@ -377,17 +390,14 @@ export function PreviewReportModal({
                 Details or Landmark (Optional)
               </label>
               <div className="relative">
-                <textarea
+                <Textarea
                   ref={notesRef}
+                  isDark={isDark}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="e.g. Near elementary school, transformer sparked, whole block affected…"
                   rows={3}
-                  className={`block w-full min-h-[84px] resize-none rounded-xl border px-3.5 py-2.5 pr-7 text-[13px] leading-relaxed outline-none transition-colors focus:border-blue-500 ${
-                    isDark
-                      ? "border-white/10 bg-[#081524] text-white placeholder-white/35"
-                      : "border-slate-200 bg-slate-50 text-slate-900 placeholder-slate-400 focus:bg-white"
-                  }`}
+                  className="block min-h-[84px] resize-none pr-7 text-[13px] leading-relaxed"
                 />
                 <div
                   role="separator"
@@ -513,24 +523,25 @@ export function PreviewReportModal({
 
             {/* Submit Button */}
             <div className="pt-2">
-              <button
+              <Button
                 type="submit"
+                variant="primary"
+                size="lg"
+                loading={submitting}
+                loadingText="Submitting report…"
                 disabled={submitting}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0d6edc] py-3 text-[13.5px] font-semibold text-white shadow-[0_12px_28px_-10px_rgba(13,110,220,0.9)] transition hover:bg-[#0b5ec0] disabled:opacity-50"
+                isDark={isDark}
+                className="w-full"
               >
-                {submitting ? (
-                  <span>Submitting report…</span>
-                ) : (
-                  <>
-                    <Send size={15} />
-                    <span>Send community report</span>
-                  </>
-                )}
-              </button>
+                <Send size={15} />
+                <span>Send community report</span>
+              </Button>
             </div>
           </form>
         )}
-      </div>
-    </div>
+          </m.div>
+        </m.div>
+      )}
+    </AnimatePresence>
   );
 }

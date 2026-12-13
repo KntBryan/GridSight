@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 import { Sun, Moon } from "lucide-react";
+import { MotionProvider } from "@/components/ui/motion";
 
 export type ThemeMode = "dark" | "light";
 
@@ -51,9 +52,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme, setTheme }}>
-      <div className={theme} data-theme={theme}>
-        {children}
-      </div>
+      <MotionProvider>
+        <div className={theme} data-theme={theme}>
+          {children}
+        </div>
+      </MotionProvider>
     </ThemeContext.Provider>
   );
 }

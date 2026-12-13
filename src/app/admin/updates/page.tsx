@@ -6,7 +6,6 @@ import {
   Eye,
   Send,
   Undo2,
-  LoaderCircle,
   AlertCircle,
   CheckCircle2,
   X,
@@ -19,6 +18,9 @@ import { AdminHeader } from "@/components/admin/admin-header";
 import { AdminMfaModal } from "@/components/admin/admin-mfa-modal";
 import { ThemeProvider, useTheme } from "@/components/preview/preview-theme";
 import { SURIGAO_CITY_BARANGAYS } from "@/lib/surigao-city-barangays";
+import { Button } from "@/components/ui/button";
+import { Input, Textarea } from "@/components/ui/input";
+import { SkeletonCard, SkeletonList } from "@/components/ui/skeleton";
 
 export const dynamic = "force-dynamic";
 
@@ -310,7 +312,7 @@ function AdminUpdatesInner() {
         </div>
 
         {error && (
-          <div className="admin-error mb-5" role="alert">
+          <div className="admin-error mb-5 animate-fade-in" role="alert">
             {error}
             {mfaRequired ? (
               <>
@@ -340,14 +342,15 @@ function AdminUpdatesInner() {
         )}
 
         {successMsg && (
-          <div className="admin-success mb-5" role="status">
+          <div className="admin-success mb-5 animate-fade-in" role="status">
             {successMsg}
           </div>
         )}
 
         {loading ? (
-          <div className="admin-loading">
-            <LoaderCircle size={18} className="loading-icon" /> Loading updates desk…
+          <div className="grid gap-5 lg:grid-cols-[1fr_380px]">
+            <SkeletonCard isDark={isDark} />
+            <SkeletonList rows={4} isDark={isDark} />
           </div>
         ) : !authorized ? null : (
           <>
@@ -419,18 +422,15 @@ function AdminUpdatesInner() {
                     <label htmlFor="title" className="mb-1.5 block text-[12.5px] font-semibold">
                       Title
                     </label>
-                    <input
+                    <Input
                       id="title"
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
                       maxLength={120}
                       placeholder="e.g. Repair work on the Poblacion feeder tonight"
                       required
-                      className={`h-11 w-full rounded-xl border px-3.5 text-[13.5px] transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 ${
-                        isDark
-                          ? "border-white/15 bg-[#0b1120] text-white placeholder:text-white/30 focus:border-blue-500"
-                          : "border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:border-blue-500"
-                      }`}
+                      isDark={isDark}
+                      className="h-11"
                     />
                   </div>
 
@@ -481,7 +481,7 @@ function AdminUpdatesInner() {
                     <label htmlFor="message" className="mb-1.5 block text-[12.5px] font-semibold">
                       Message
                     </label>
-                    <textarea
+                    <Textarea
                       id="message"
                       rows={5}
                       value={message}
@@ -489,11 +489,8 @@ function AdminUpdatesInner() {
                       maxLength={1200}
                       placeholder="What should residents know? Avoid claiming power is restored unless staff has verified it."
                       required
-                      className={`w-full resize-none rounded-xl border px-3.5 py-3 text-[13.5px] leading-relaxed transition focus:outline-none focus:ring-2 focus:ring-blue-500/20 ${
-                        isDark
-                          ? "border-white/15 bg-[#0b1120] text-white placeholder:text-white/30 focus:border-blue-500"
-                          : "border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:border-blue-500"
-                      }`}
+                      isDark={isDark}
+                      className="resize-none py-3 leading-relaxed"
                     />
                     <p className={`mt-1 text-right text-[11px] ${isDark ? "text-white/40" : "text-slate-400"}`}>
                       {message.length}/1200
@@ -505,32 +502,26 @@ function AdminUpdatesInner() {
                     <label className="block text-[12.5px] font-semibold">
                       Estimated time{" "}
                       <span className={`font-normal ${isDark ? "text-white/40" : "text-slate-400"}`}>(optional)</span>
-                      <input
+                      <Input
                         value={estimatedTime}
                         onChange={(e) => setEstimatedTime(e.target.value)}
                         maxLength={80}
                         placeholder="e.g. Around 9:00 PM"
-                        className={`mt-1.5 h-10 w-full rounded-xl border px-3 text-[13px] font-normal transition focus:outline-none ${
-                          isDark
-                            ? "border-white/15 bg-[#0b1120] text-white placeholder:text-white/30 focus:border-blue-500"
-                            : "border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:border-blue-500"
-                        }`}
+                        isDark={isDark}
+                        className="mt-1.5 h-10 px-3 text-[13px] font-normal"
                       />
                     </label>
 
                     <label className="block text-[12.5px] font-semibold">
                       Next update{" "}
                       <span className={`font-normal ${isDark ? "text-white/40" : "text-slate-400"}`}>(optional)</span>
-                      <input
+                      <Input
                         value={nextUpdateTime}
                         onChange={(e) => setNextUpdateTime(e.target.value)}
                         maxLength={80}
                         placeholder="e.g. In 2 hours"
-                        className={`mt-1.5 h-10 w-full rounded-xl border px-3 text-[13px] font-normal transition focus:outline-none ${
-                          isDark
-                            ? "border-white/15 bg-[#0b1120] text-white placeholder:text-white/30 focus:border-blue-500"
-                            : "border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:border-blue-500"
-                        }`}
+                        isDark={isDark}
+                        className="mt-1.5 h-10 px-3 text-[13px] font-normal"
                       />
                     </label>
                   </div>
@@ -565,14 +556,17 @@ function AdminUpdatesInner() {
 
                   {/* Action button */}
                   <div className="pt-2">
-                    <button
+                    <Button
                       type="submit"
+                      variant="primary"
+                      size="md"
                       disabled={!canPreview}
-                      className="inline-flex items-center gap-2 rounded-xl bg-[#0d6edc] px-5 py-2.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#0b5ec0] disabled:opacity-50 disabled:cursor-not-allowed"
+                      isDark={isDark}
+                      className="px-5 py-2.5"
                     >
                       <Eye size={16} />
                       <span>Preview update</span>
-                    </button>
+                    </Button>
                   </div>
                 </form>
               </div>
@@ -662,9 +656,9 @@ function AdminUpdatesInner() {
 
       {/* Preview Modal */}
       {previewOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
           <div
-            className={`w-full max-w-[520px] rounded-2xl border p-6 shadow-2xl transition ${
+            className={`w-full max-w-[520px] rounded-2xl border p-6 shadow-2xl animate-modal-in ${
               isDark ? "border-white/15 bg-[#0b1626] text-white" : "border-slate-200 bg-white text-slate-900"
             }`}
           >
@@ -727,27 +721,30 @@ function AdminUpdatesInner() {
 
             {/* Modal Actions */}
             <div className="mt-5 flex items-center justify-end gap-2.5">
-              <button
+              <Button
                 type="button"
+                variant="secondary"
+                size="md"
                 onClick={() => setPreviewOpen(false)}
                 disabled={publishing}
-                className={`rounded-xl border px-4 py-2.5 text-[13px] font-semibold transition ${
-                  isDark
-                    ? "border-white/15 bg-white/5 text-white hover:bg-white/10"
-                    : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
-                }`}
+                isDark={isDark}
               >
                 Keep editing
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="primary"
+                size="md"
+                loading={publishing}
+                loadingText="Publishing…"
                 onClick={() => void handlePublish()}
                 disabled={publishing}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#0d6edc] px-5 py-2.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#0b5ec0] disabled:opacity-50"
+                isDark={isDark}
+                className="px-5 py-2.5"
               >
-                {publishing ? <LoaderCircle size={16} className="animate-spin" /> : <Send size={15} />}
-                <span>{publishing ? "Publishing…" : "Publish update"}</span>
-              </button>
+                <Send size={15} />
+                <span>Publish update</span>
+              </Button>
             </div>
           </div>
         </div>
@@ -755,9 +752,9 @@ function AdminUpdatesInner() {
 
       {/* Withdraw Dialog */}
       {withdrawingUpdate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
           <div
-            className={`w-full max-w-[460px] rounded-2xl border p-6 shadow-2xl transition ${
+            className={`w-full max-w-[460px] rounded-2xl border p-6 shadow-2xl animate-modal-in ${
               isDark ? "border-white/15 bg-[#0b1626] text-white" : "border-slate-200 bg-white text-slate-900"
             }`}
           >
@@ -783,43 +780,44 @@ function AdminUpdatesInner() {
               <label htmlFor="withdraw-reason" className="mb-1.5 block text-[12.5px] font-semibold">
                 Reason for withdrawal
               </label>
-              <textarea
+              <Textarea
                 id="withdraw-reason"
                 rows={3}
                 value={withdrawReason}
                 onChange={(e) => setWithdrawReason(e.target.value)}
                 placeholder="e.g. Restoration time was updated or line issue cleared earlier than expected."
                 required
-                className={`w-full resize-none rounded-xl border px-3.5 py-2.5 text-[13px] transition focus:outline-none focus:ring-2 focus:ring-rose-500/20 ${
-                  isDark
-                    ? "border-white/15 bg-[#0b1120] text-white placeholder:text-white/30 focus:border-rose-500"
-                    : "border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:border-rose-500"
-                }`}
+                invalid={withdrawReason.trim().length > 0 && withdrawReason.trim().length < 3}
+                isDark={isDark}
+                className="resize-none text-[13px]"
               />
             </div>
 
             <div className="mt-5 flex items-center justify-end gap-2.5">
-              <button
+              <Button
                 type="button"
+                variant="secondary"
+                size="md"
                 onClick={() => setWithdrawingUpdate(null)}
                 disabled={withdrawing}
-                className={`rounded-xl border px-4 py-2.5 text-[13px] font-semibold transition ${
-                  isDark
-                    ? "border-white/15 bg-white/5 text-white hover:bg-white/10"
-                    : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
-                }`}
+                isDark={isDark}
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="danger"
+                size="md"
+                loading={withdrawing}
+                loadingText="Withdrawing…"
                 onClick={() => void handleWithdraw()}
                 disabled={withdrawing || withdrawReason.trim().length < 3}
-                className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-2.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-rose-700 disabled:opacity-50"
+                isDark={isDark}
+                className="px-5 py-2.5 active:scale-100"
               >
-                {withdrawing ? <LoaderCircle size={16} className="animate-spin" /> : <Undo2 size={15} />}
-                <span>{withdrawing ? "Withdrawing…" : "Withdraw update"}</span>
-              </button>
+                <Undo2 size={15} />
+                <span>Withdraw update</span>
+              </Button>
             </div>
           </div>
         </div>

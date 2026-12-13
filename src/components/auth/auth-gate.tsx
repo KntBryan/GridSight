@@ -8,6 +8,7 @@ import { authHref, safeReturnPath } from "@/lib/auth/return-path.mjs";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { useTheme } from "@/components/preview/preview-theme";
 import { BrandLogo } from "@/components/brand-logo";
+import { MOTION_DURATION, MOTION_EASE, m } from "@/components/ui/motion";
 
 export function useAuthenticatedUser() {
   const [user, setUser] = useState<User | null>(null);
@@ -146,20 +147,30 @@ export function AuthGatePanel({
   }, []);
 
   return (
-    <div className="fixed inset-0 z-[3000] flex items-center justify-center overflow-y-auto p-4 sm:p-6">
+    <m.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, transition: { duration: MOTION_DURATION.fast, ease: MOTION_EASE.exit } }}
+      transition={{ duration: MOTION_DURATION.base, ease: MOTION_EASE.enter }}
+      className="fixed inset-0 z-[3000] flex items-center justify-center overflow-y-auto p-4 sm:p-6"
+    >
       <div
         className={`absolute inset-0 backdrop-blur-md ${
           isDark ? "bg-[#020817]/65" : "bg-slate-900/35"
         }`}
         aria-hidden="true"
       />
-      <div
+      <m.div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="auth-gate-title"
         aria-describedby="auth-gate-description"
-        className={`relative my-auto w-full max-w-md overflow-hidden rounded-[28px] border p-6 shadow-2xl backdrop-blur-2xl transition duration-200 hover:-translate-y-0.5 sm:p-8 ${
+        initial={{ opacity: 0, y: 12, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 8, scale: 0.98, transition: { duration: MOTION_DURATION.fast, ease: MOTION_EASE.exit } }}
+        transition={{ duration: MOTION_DURATION.base, ease: MOTION_EASE.enter }}
+        className={`relative my-auto w-full max-w-md overflow-hidden rounded-[28px] border p-6 shadow-2xl backdrop-blur-2xl sm:p-8 ${
           isDark
             ? "border-white/15 bg-[#0b1a2e]/90 text-white shadow-black/40"
             : "border-white/70 bg-white/85 text-slate-900 shadow-slate-900/20"
@@ -231,8 +242,8 @@ export function AuthGatePanel({
             )}
           </div>
         </div>
-      </div>
-    </div>
+      </m.div>
+    </m.div>
   );
 }
 

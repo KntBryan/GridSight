@@ -1,8 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Calendar, ShieldCheck, Clock, LoaderCircle } from "lucide-react";
+import { Calendar, ShieldCheck, Clock } from "lucide-react";
 import { useTheme } from "./preview-theme";
+import { Card } from "@/components/ui/card";
+import { SkeletonCard } from "@/components/ui/skeleton";
+import { AnimatePresence, MOTION_DURATION, MOTION_EASE, m } from "@/components/ui/motion";
 
 interface CommunityUpdateItem {
   id: string;
@@ -211,21 +214,28 @@ export function PreviewUpdatesView() {
 
       {/* Updates Stream */}
       {loading ? (
-        <div className="py-12 flex items-center justify-center gap-2 text-sm opacity-60">
-          <LoaderCircle size={18} className="animate-spin" />
-          <span>Loading updates feed…</span>
+        <div className="space-y-4">
+          <SkeletonCard isDark={isDark} />
+          <SkeletonCard isDark={isDark} />
+          <SkeletonCard isDark={isDark} />
         </div>
       ) : (
         <div className="space-y-4">
-          {filteredUpdates.map((item) => (
-            <div
-              key={item.id}
-              className={`rounded-2xl border p-4 sm:p-6 transition ${
-                isDark
-                  ? "border-white/10 bg-[#0b1a2e] hover:border-white/20 text-white"
-                  : "border-slate-200 bg-white hover:border-slate-300 text-slate-900 shadow-sm"
-              }`}
-            >
+          <AnimatePresence initial={false} mode="popLayout">
+            {filteredUpdates.map((item) => (
+              <m.div
+                key={item.id}
+                layout="position"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6, transition: { duration: MOTION_DURATION.fast, ease: MOTION_EASE.exit } }}
+                transition={{ duration: MOTION_DURATION.base, ease: MOTION_EASE.enter }}
+              >
+                <Card
+                  interactive
+                  isDark={isDark}
+                  className="p-4 sm:p-6"
+                >
               <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
                 <div className="flex items-center gap-2.5">
                   {getBadge(item.category)}
@@ -277,8 +287,10 @@ export function PreviewUpdatesView() {
                   <span>Issued by {item.author_role}</span>
                 </div>
               )}
-            </div>
-          ))}
+                </Card>
+              </m.div>
+            ))}
+          </AnimatePresence>
         </div>
       )}
     </div>

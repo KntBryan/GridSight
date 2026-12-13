@@ -4,6 +4,8 @@ import Image from "next/image";
 import { ArrowRight, MapPin, Map, ShieldCheck } from "lucide-react";
 import { useTheme } from "./preview-theme";
 import { BrandLogo } from "@/components/brand-logo";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 interface PreviewLandingProps {
   onGoToMap: () => void;
@@ -125,13 +127,11 @@ export function PreviewLanding({ onGoToMap, onOpenReport, onGoToUpdates }: Previ
             {pillars.map((pillar) => {
               const Icon = pillar.icon;
               return (
-                <div
+                <Card
                   key={pillar.title}
-                  className={`flex flex-col justify-between rounded-2xl border p-7 transition sm:p-8 ${
-                    isDark
-                      ? "border-white/10 bg-[#0b1a2e] hover:border-white/20 text-white"
-                      : "border-slate-200/90 bg-white hover:border-slate-300 text-slate-900 shadow-sm"
-                  }`}
+                  interactive
+                  isDark={isDark}
+                  className="flex flex-col justify-between p-7 sm:p-8"
                 >
                   <div>
                     <div className="grid h-11 w-11 place-items-center rounded-xl bg-blue-500/10 text-blue-500">
@@ -154,13 +154,13 @@ export function PreviewLanding({ onGoToMap, onOpenReport, onGoToUpdates }: Previ
                     <button
                       type="button"
                       onClick={pillar.onClick}
-                      className="inline-flex items-center gap-2 text-[13px] font-semibold text-blue-500 hover:text-blue-600 transition"
+                      className="inline-flex items-center gap-2 text-[13px] font-semibold text-blue-500 hover:text-blue-600 transition-colors duration-fast ease-enter focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0d6edc] rounded"
                     >
                       <span>{pillar.actionLabel}</span>
                       <ArrowRight size={14} />
                     </button>
                   </div>
-                </div>
+                </Card>
               );
             })}
           </div>
@@ -216,14 +216,17 @@ export function PreviewLanding({ onGoToMap, onOpenReport, onGoToUpdates }: Previ
           </div>
 
           <div className="mt-12 flex flex-wrap items-center gap-4">
-            <button
+            <Button
               type="button"
+              variant="primary"
+              size="lg"
+              isDark={isDark}
               onClick={onOpenReport}
-              className="inline-flex items-center gap-2 rounded-full bg-[#0d6edc] px-6 py-3.5 text-[14px] font-semibold text-white shadow-[0_16px_36px_-20px_rgba(13,110,220,0.9)] transition hover:bg-[#0b5ec0]"
+              className="px-6 py-3.5 text-[14px]"
             >
               <span>Submit a community report</span>
               <ArrowRight size={16} />
-            </button>
+            </Button>
             <button
               type="button"
               onClick={onGoToMap}

@@ -23,6 +23,7 @@ import { MobileHeader } from "./mobile/mobile-header";
 import { MobileBottomNav } from "./mobile/mobile-bottom-nav";
 import { MobileReportFab } from "./mobile/mobile-report-fab";
 import { BrandLogo } from "@/components/brand-logo";
+import { AnimatePresence, MOTION_DURATION, MOTION_EASE, m } from "@/components/ui/motion";
 
 /**
  * Available active navigation views in the public citizen portal.
@@ -358,14 +359,20 @@ export function PreviewNav({ currentTab, onSelectTab, onOpenReport }: PreviewNav
                 </button>
 
                 {/* Dropdown Menu */}
-                {menuOpen && (
-                  <div
-                    className={`absolute right-0 mt-2 w-60 rounded-2xl border p-2 shadow-2xl backdrop-blur-xl z-50 transition ${
-                      isDark
-                        ? "border-white/15 bg-[#0b1a2e] text-white"
-                        : "border-slate-200 bg-white text-slate-900 shadow-slate-300/50"
-                    }`}
-                  >
+                <AnimatePresence>
+                  {menuOpen && (
+                    <m.div
+                      key="profile-dropdown"
+                      initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -4, scale: 0.98, transition: { duration: MOTION_DURATION.fast, ease: MOTION_EASE.exit } }}
+                      transition={{ duration: MOTION_DURATION.base, ease: MOTION_EASE.enter }}
+                      className={`absolute right-0 mt-2 w-60 rounded-2xl border p-2 shadow-2xl backdrop-blur-xl z-50 ${
+                        isDark
+                          ? "border-white/15 bg-[#0b1a2e] text-white"
+                          : "border-slate-200 bg-white text-slate-900 shadow-slate-300/50"
+                      }`}
+                    >
                     <div
                       className={`border-b px-3.5 py-2.5 ${
                         isDark ? "border-white/10" : "border-slate-100"
@@ -474,8 +481,9 @@ export function PreviewNav({ currentTab, onSelectTab, onOpenReport }: PreviewNav
                         <span>Sign Out</span>
                       </button>
                     </div>
-                  </div>
-                )}
+                    </m.div>
+                  )}
+                </AnimatePresence>
               </div>
             ) : (
               <div className="flex items-center gap-2">

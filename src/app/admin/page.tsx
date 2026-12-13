@@ -23,6 +23,9 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { AdminHeader } from "@/components/admin/admin-header";
 import { AdminMfaModal } from "@/components/admin/admin-mfa-modal";
 import { ThemeProvider, useTheme } from "@/components/preview/preview-theme";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/input";
+import { SkeletonCard, SkeletonTable } from "@/components/ui/skeleton";
 
 type ReviewReport = {
   id: string;
@@ -441,11 +444,14 @@ function AdminPageInner() {
         )}
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-20 text-center">
-            <LoaderCircle size={32} className="animate-spin text-blue-500" />
-            <p className={`mt-3 text-[13.5px] ${isDark ? "text-white/60" : "text-slate-500"}`}>
-              Loading operations workspace…
-            </p>
+          <div className="space-y-6">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
+              <SkeletonCard isDark={isDark} />
+              <SkeletonCard isDark={isDark} />
+              <SkeletonCard isDark={isDark} />
+              <SkeletonCard isDark={isDark} />
+            </div>
+            <SkeletonTable rows={5} columns={5} isDark={isDark} />
           </div>
         ) : !authorized ? null : (
           <>
@@ -946,9 +952,9 @@ function AdminPageInner() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-[12.5px]">
                   <thead
-                    className={`border-b text-[11px] uppercase tracking-wider font-semibold ${
+                    className={`sticky top-0 z-10 border-b text-[11px] uppercase tracking-wider font-semibold ${
                       isDark
-                        ? "border-white/10 bg-white/[0.02] text-white/60"
+                        ? "border-white/10 bg-[#0f1e30] text-white/60"
                         : "border-slate-200 bg-slate-50 text-slate-500"
                     }`}
                   >
@@ -1016,9 +1022,9 @@ function AdminPageInner() {
 
       {/* Review Confirmation Dialog (Base44 style) */}
       {reviewModalOpen && activeReport && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
           <div
-            className={`w-full max-w-[460px] rounded-2xl border p-6 shadow-2xl transition ${
+            className={`w-full max-w-[460px] rounded-2xl border p-6 shadow-2xl animate-modal-in ${
               isDark
                 ? "border-white/15 bg-[#0b1626] text-white"
                 : "border-slate-200 bg-white text-slate-900"
@@ -1062,53 +1068,45 @@ function AdminPageInner() {
                   (optional)
                 </span>
               </label>
-              <textarea
+              <Textarea
                 id="review-reason"
                 rows={3}
                 maxLength={300}
                 value={reviewReason}
                 onChange={(e) => setReviewReason(e.target.value)}
                 placeholder="e.g. Confirmed with barangay captain or verified restored."
-                className={`mt-1.5 w-full resize-none rounded-xl border p-3 text-[13px] outline-none transition ${
-                  isDark
-                    ? "border-white/15 bg-white/5 text-white placeholder-white/20 focus:border-blue-500"
-                    : "border-slate-300 bg-slate-50 text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:bg-white"
-                }`}
+                isDark={isDark}
+                className="mt-1.5 resize-none p-3 text-[13px]"
               />
             </div>
 
             <div className="mt-5 flex items-center justify-end gap-2.5">
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="md"
+                isDark={isDark}
                 onClick={() => setReviewModalOpen(false)}
-                className={`rounded-xl px-4 py-2 text-[13px] font-medium transition ${
-                  isDark
-                    ? "text-white/70 hover:bg-white/10 hover:text-white"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                }`}
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant={reviewAction === "verified" ? "primary" : "danger"}
+                size="md"
+                loading={submittingReview}
+                loadingText="Saving…"
                 disabled={submittingReview}
                 onClick={() => void handleConfirmReview()}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-5 py-2.5 text-[13px] font-semibold text-white shadow-md transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                isDark={isDark}
+                className={
                   reviewAction === "verified"
-                    ? "bg-emerald-600 hover:bg-emerald-700"
-                    : "bg-rose-600 hover:bg-rose-700"
-                }`}
+                    ? "bg-emerald-600 hover:bg-emerald-700 shadow-md"
+                    : "shadow-md active:scale-100"
+                }
               >
-                {submittingReview ? (
-                  <>
-                    <LoaderCircle size={15} className="animate-spin" /> Saving…
-                  </>
-                ) : reviewAction === "verified" ? (
-                  "Verify report"
-                ) : (
-                  "Dismiss report"
-                )}
-              </button>
+                {reviewAction === "verified" ? "Verify report" : "Dismiss report"}
+              </Button>
             </div>
           </div>
         </div>
@@ -1128,11 +1126,11 @@ function AdminPageInner() {
       {/* Photo Lightbox Modal for Operations Staff */}
       {activePhotoModal && (
         <div
-          className="fixed inset-0 z-[1100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+          className="fixed inset-0 z-[1100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in"
           onClick={() => setActivePhotoModal(null)}
         >
           <div
-            className={`relative max-w-2xl w-full max-h-[90vh] flex flex-col rounded-2xl overflow-hidden border shadow-2xl ${
+            className={`relative max-w-2xl w-full max-h-[90vh] flex flex-col rounded-2xl overflow-hidden border shadow-2xl animate-modal-in ${
               isDark ? "bg-[#0b1a2e] border-white/15 text-white" : "bg-white border-slate-200 text-slate-900"
             }`}
             onClick={(e) => e.stopPropagation()}

@@ -15,6 +15,9 @@ import {
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { ThemeProvider, ThemeToggle, useTheme } from "@/components/preview/preview-theme";
 import { authHref, safeReturnPath } from "@/lib/auth/return-path.mjs";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 
 function RegisterForm() {
   const router = useRouter();
@@ -126,20 +129,17 @@ function RegisterForm() {
           </div>
 
           {/* Form Card */}
-          <div
-            className={`rounded-2xl border p-7 sm:p-8 shadow-xl backdrop-blur-xl transition ${
-              isDark
-                ? "border-white/10 bg-[#0b1a2e] text-white"
-                : "border-slate-200 bg-white text-slate-900 shadow-slate-200/50"
-            }`}
+          <Card
+            isDark={isDark}
+            className="p-7 sm:p-8 shadow-xl backdrop-blur-xl animate-rise-in"
           >
             {error && (
-              <div className="mb-5 rounded-xl border border-red-500/30 bg-red-500/10 p-3.5 text-[13px] text-red-400">
+              <div className="mb-5 rounded-xl border border-red-500/30 bg-red-500/10 p-3.5 text-[13px] text-red-400 animate-fade-in">
                 {error}
               </div>
             )}
             {message && (
-              <div className="mb-5 flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-[13px] text-emerald-400">
+              <div className="mb-5 flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-[13px] text-emerald-400 animate-fade-in">
                 <CheckCircle2 size={16} className="shrink-0" />
                 <span>{message}</span>
               </div>
@@ -163,7 +163,7 @@ function RegisterForm() {
                       isDark ? "text-white/40" : "text-slate-400"
                     }`}
                   />
-                  <input
+                  <Input
                     id="register-name"
                     type="text"
                     autoComplete="name"
@@ -172,11 +172,8 @@ function RegisterForm() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     maxLength={100}
-                    className={`h-12 w-full rounded-xl border pl-10 pr-3.5 text-[13.5px] outline-none transition focus:border-blue-500 ${
-                      isDark
-                        ? "border-white/10 bg-[#081524] text-white placeholder-white/30"
-                        : "border-slate-200 bg-slate-50 text-slate-900 placeholder-slate-400 focus:bg-white"
-                    }`}
+                    isDark={isDark}
+                    className="h-12 pl-10 pr-3.5"
                     required
                     disabled={busy}
                   />
@@ -200,18 +197,15 @@ function RegisterForm() {
                       isDark ? "text-white/40" : "text-slate-400"
                     }`}
                   />
-                  <input
+                  <Input
                     id="register-email"
                     type="email"
                     autoComplete="email"
                     placeholder="you@example.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className={`h-12 w-full rounded-xl border pl-10 pr-3.5 text-[13.5px] outline-none transition focus:border-blue-500 ${
-                      isDark
-                        ? "border-white/10 bg-[#081524] text-white placeholder-white/30"
-                        : "border-slate-200 bg-slate-50 text-slate-900 placeholder-slate-400 focus:bg-white"
-                    }`}
+                    isDark={isDark}
+                    className="h-12 pl-10 pr-3.5"
                     required
                     disabled={busy}
                   />
@@ -235,7 +229,7 @@ function RegisterForm() {
                       isDark ? "text-white/40" : "text-slate-400"
                     }`}
                   />
-                  <input
+                  <Input
                     id="register-password"
                     type="password"
                     autoComplete="new-password"
@@ -243,11 +237,8 @@ function RegisterForm() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     minLength={8}
-                    className={`h-12 w-full rounded-xl border pl-10 pr-3.5 text-[13.5px] outline-none transition focus:border-blue-500 ${
-                      isDark
-                        ? "border-white/10 bg-[#081524] text-white placeholder-white/30"
-                        : "border-slate-200 bg-slate-50 text-slate-900 placeholder-slate-400 focus:bg-white"
-                    }`}
+                    isDark={isDark}
+                    className="h-12 pl-10 pr-3.5"
                     required
                     disabled={busy}
                   />
@@ -271,7 +262,7 @@ function RegisterForm() {
                       isDark ? "text-white/40" : "text-slate-400"
                     }`}
                   />
-                  <input
+                  <Input
                     id="register-confirm-password"
                     type="password"
                     autoComplete="new-password"
@@ -279,11 +270,8 @@ function RegisterForm() {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     minLength={8}
-                    className={`h-12 w-full rounded-xl border pl-10 pr-3.5 text-[13.5px] outline-none transition focus:border-blue-500 ${
-                      isDark
-                        ? "border-white/10 bg-[#081524] text-white placeholder-white/30"
-                        : "border-slate-200 bg-slate-50 text-slate-900 placeholder-slate-400 focus:bg-white"
-                    }`}
+                    isDark={isDark}
+                    className="h-12 pl-10 pr-3.5"
                     required
                     disabled={busy}
                   />
@@ -292,23 +280,21 @@ function RegisterForm() {
 
               {/* Submit Button */}
               <div className="pt-2">
-                <button
+                <Button
                   type="submit"
+                  variant="primary"
+                  size="lg"
+                  loading={busy}
+                  loadingText="Creating account…"
                   disabled={busy}
-                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#0d6edc] text-[13.5px] font-semibold text-white shadow-[0_4px_16px_rgba(13,110,220,0.35)] transition hover:bg-[#0b5ec0] disabled:opacity-60"
+                  isDark={isDark}
+                  className="h-12 w-full rounded-xl"
                 >
-                  {busy ? (
-                    <>
-                      <LoaderCircle size={16} className="animate-spin" />
-                      <span>Creating account…</span>
-                    </>
-                  ) : (
-                    <span>Create account</span>
-                  )}
-                </button>
+                  <span>Create account</span>
+                </Button>
               </div>
             </form>
-          </div>
+          </Card>
 
           {/* Footer Switching Link */}
           <p className={`mt-6 text-center text-sm ${isDark ? "text-white/60" : "text-slate-500"}`}>

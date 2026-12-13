@@ -18,6 +18,9 @@ import {
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { ThemeProvider, ThemeToggle, useTheme } from "@/components/preview/preview-theme";
 import { authHref, safeReturnPath } from "@/lib/auth/return-path.mjs";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 
 type Mode = "sign-in" | "create" | "reset" | "update";
 const modes: Mode[] = ["sign-in", "create", "reset", "update"];
@@ -175,20 +178,17 @@ function LoginForm() {
           </div>
 
           {/* Form Card */}
-          <div
-            className={`rounded-2xl border p-7 sm:p-8 shadow-xl backdrop-blur-xl transition ${
-              isDark
-                ? "border-white/10 bg-[#0b1a2e] text-white"
-                : "border-slate-200 bg-white text-slate-900 shadow-slate-200/50"
-            }`}
+          <Card
+            isDark={isDark}
+            className="p-7 sm:p-8 shadow-xl backdrop-blur-xl animate-rise-in"
           >
             {error && (
-              <div className="mb-5 rounded-xl border border-red-500/30 bg-red-500/10 p-3.5 text-[13px] text-red-400">
+              <div className="mb-5 rounded-xl border border-red-500/30 bg-red-500/10 p-3.5 text-[13px] text-red-400 animate-fade-in">
                 {error}
               </div>
             )}
             {message && (
-              <div className="mb-5 flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-[13px] text-emerald-400">
+              <div className="mb-5 flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-[13px] text-emerald-400 animate-fade-in">
                 <CheckCircle2 size={16} className="shrink-0" />
                 <span>{message}</span>
               </div>
@@ -212,7 +212,7 @@ function LoginForm() {
                         isDark ? "text-white/40" : "text-slate-400"
                       }`}
                     />
-                    <input
+                    <Input
                       id="login-name"
                       type="text"
                       autoComplete="name"
@@ -221,11 +221,8 @@ function LoginForm() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       maxLength={100}
-                      className={`h-12 w-full rounded-xl border pl-10 pr-3.5 text-[13.5px] outline-none transition focus:border-blue-500 ${
-                        isDark
-                          ? "border-white/10 bg-[#081524] text-white placeholder-white/30"
-                          : "border-slate-200 bg-slate-50 text-slate-900 placeholder-slate-400 focus:bg-white"
-                      }`}
+                      isDark={isDark}
+                      className="h-12 pl-10 pr-3.5"
                       required
                       disabled={busy}
                     />
@@ -250,7 +247,7 @@ function LoginForm() {
                       isDark ? "text-white/40" : "text-slate-400"
                     }`}
                   />
-                  <input
+                  <Input
                     id="login-email"
                     type="email"
                     autoComplete="email"
@@ -258,11 +255,8 @@ function LoginForm() {
                     placeholder="you@example.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className={`h-12 w-full rounded-xl border pl-10 pr-3.5 text-[13.5px] outline-none transition focus:border-blue-500 ${
-                      isDark
-                        ? "border-white/10 bg-[#081524] text-white placeholder-white/30"
-                        : "border-slate-200 bg-slate-50 text-slate-900 placeholder-slate-400 focus:bg-white"
-                    }`}
+                    isDark={isDark}
+                    className="h-12 pl-10 pr-3.5"
                     required
                     disabled={busy}
                   />
@@ -302,7 +296,7 @@ function LoginForm() {
                         isDark ? "text-white/40" : "text-slate-400"
                       }`}
                     />
-                    <input
+                    <Input
                       id="login-password"
                       type="password"
                       autoComplete={mode === "create" || mode === "update" ? "new-password" : "current-password"}
@@ -310,11 +304,8 @@ function LoginForm() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       minLength={mode === "create" || mode === "update" ? 8 : 1}
-                      className={`h-12 w-full rounded-xl border pl-10 pr-3.5 text-[13.5px] outline-none transition focus:border-blue-500 ${
-                        isDark
-                          ? "border-white/10 bg-[#081524] text-white placeholder-white/30"
-                          : "border-slate-200 bg-slate-50 text-slate-900 placeholder-slate-400 focus:bg-white"
-                      }`}
+                      isDark={isDark}
+                      className="h-12 pl-10 pr-3.5"
                       required
                       disabled={busy}
                     />
@@ -324,37 +315,35 @@ function LoginForm() {
 
               {/* Submit CTA */}
               <div className="pt-2">
-                <button
+                <Button
                   type="submit"
+                  variant="primary"
+                  size="lg"
+                  loading={busy}
+                  loadingText={
+                    mode === "create"
+                      ? "Creating account…"
+                      : mode === "reset"
+                      ? "Sending link…"
+                      : "Logging in…"
+                  }
                   disabled={busy}
-                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#0d6edc] text-[13.5px] font-semibold text-white shadow-[0_4px_16px_rgba(13,110,220,0.35)] transition hover:bg-[#0b5ec0] disabled:opacity-60"
+                  isDark={isDark}
+                  className="h-12 w-full rounded-xl"
                 >
-                  {busy ? (
-                    <>
-                      <LoaderCircle size={16} className="animate-spin" />
-                      <span>
-                        {mode === "create"
-                          ? "Creating account…"
-                          : mode === "reset"
-                          ? "Sending link…"
-                          : "Logging in…"}
-                      </span>
-                    </>
-                  ) : (
-                    <span>
-                      {mode === "create"
-                        ? "Create account"
-                        : mode === "reset"
-                        ? "Send reset link"
-                        : mode === "update"
-                        ? "Update password"
-                        : "Log in"}
-                    </span>
-                  )}
-                </button>
+                  <span>
+                    {mode === "create"
+                      ? "Create account"
+                      : mode === "reset"
+                      ? "Send reset link"
+                      : mode === "update"
+                      ? "Update password"
+                      : "Log in"}
+                  </span>
+                </Button>
               </div>
             </form>
-          </div>
+          </Card>
 
           {/* Footer Switching Links */}
           <div className="mt-6 text-center text-sm">

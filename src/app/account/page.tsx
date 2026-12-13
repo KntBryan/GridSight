@@ -7,7 +7,6 @@ import {
   ArrowLeft,
   Bell,
   Check,
-  LoaderCircle,
   MapPin,
   Save,
   ShieldCheck,
@@ -19,6 +18,10 @@ import {
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { ThemeProvider, ThemeToggle, useTheme } from "@/components/preview/preview-theme";
 import { BrandLogo } from "@/components/brand-logo";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { SkeletonCard, SkeletonList } from "@/components/ui/skeleton";
 
 type Area = { id: string; slug: string; name: string; city: string; psgc_code: string | null };
 type Follow = { area_id: string; notifications_enabled: boolean };
@@ -382,36 +385,34 @@ function AccountPageInner() {
 
         {/* Status Alerts */}
         {error && (
-          <div className="mb-6 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-[13px] text-red-400">
+          <div className="mb-6 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-[13px] text-red-400 animate-fade-in">
             {error}
           </div>
         )}
         {message && (
-          <div className="mb-6 flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-[13px] text-emerald-400">
+          <div className="mb-6 flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-[13px] text-emerald-400 animate-fade-in">
             <Check size={16} />
             <span>{message}</span>
           </div>
         )}
 
         {busy ? (
-          <div className="flex items-center justify-center py-24 gap-3">
-            <LoaderCircle size={22} className="animate-spin text-blue-500" />
-            <span className={`text-[14px] ${isDark ? "text-white/60" : "text-slate-600"}`}>
-              Loading your account details…
-            </span>
+          <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+            <div className="space-y-6">
+              <SkeletonCard isDark={isDark} />
+              <SkeletonCard isDark={isDark} />
+            </div>
+            <div className="space-y-6">
+              <SkeletonCard isDark={isDark} />
+              <SkeletonList rows={4} isDark={isDark} />
+            </div>
           </div>
         ) : (
           <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
             {/* Left Column: Profile & Sign-in */}
             <div className="space-y-6">
               {/* Profile Card */}
-              <div
-                className={`rounded-2xl border p-6 transition ${
-                  isDark
-                    ? "border-white/10 bg-[#0b1a2e]"
-                    : "border-slate-200 bg-white shadow-sm"
-                }`}
-              >
+              <Card isDark={isDark} className="p-6 animate-rise-in">
                 <div className="mb-5 flex items-center gap-2.5">
                   <div className="grid h-8 w-8 place-items-center rounded-lg bg-blue-500/20 text-blue-400">
                     <UserRound size={17} />
@@ -434,16 +435,13 @@ function AccountPageInner() {
                     >
                       Display name
                     </label>
-                    <input
+                    <Input
                       id="full_name"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       maxLength={80}
-                      className={`h-11 w-full rounded-xl border px-3.5 text-[13.5px] outline-none transition focus:border-blue-500 ${
-                        isDark
-                          ? "border-white/10 bg-[#081524] text-white"
-                          : "border-slate-200 bg-slate-50 text-slate-900 focus:bg-white"
-                      }`}
+                      isDark={isDark}
+                      className="h-11"
                       placeholder="Your name"
                       required
                     />
@@ -480,51 +478,38 @@ function AccountPageInner() {
                     >
                       Phone number (optional)
                     </label>
-                    <input
+                    <Input
                       id="phone"
                       type="tel"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       maxLength={30}
-                      className={`h-11 w-full rounded-xl border px-3.5 text-[13.5px] outline-none transition focus:border-blue-500 ${
-                        isDark
-                          ? "border-white/10 bg-[#081524] text-white"
-                          : "border-slate-200 bg-slate-50 text-slate-900 focus:bg-white"
-                      }`}
+                      isDark={isDark}
+                      className="h-11"
                       placeholder="+63 9XX XXX XXXX"
                     />
                   </div>
 
                   <div className="pt-2">
-                    <button
+                    <Button
                       type="submit"
+                      variant="primary"
+                      size="md"
+                      loading={saving}
+                      loadingText="Saving…"
                       disabled={saving}
-                      className="inline-flex items-center gap-2 rounded-xl bg-[#0d6edc] px-5 py-2.5 text-[13px] font-semibold text-white shadow-[0_4px_16px_rgba(13,110,220,0.35)] transition hover:bg-[#0b5ec0] disabled:opacity-60"
+                      isDark={isDark}
+                      className="px-5 py-2.5"
                     >
-                      {saving ? (
-                        <>
-                          <LoaderCircle size={15} className="animate-spin" />
-                          <span>Saving…</span>
-                        </>
-                      ) : (
-                        <>
-                          <Save size={15} />
-                          <span>Save changes</span>
-                        </>
-                      )}
-                    </button>
+                      <Save size={15} />
+                      <span>Save changes</span>
+                    </Button>
                   </div>
                 </form>
-              </div>
+              </Card>
 
               {/* Sign-in Card */}
-              <div
-                className={`rounded-2xl border p-6 transition ${
-                  isDark
-                    ? "border-white/10 bg-[#0b1a2e]"
-                    : "border-slate-200 bg-white shadow-sm"
-                }`}
-              >
+              <Card isDark={isDark} className="p-6 animate-rise-in">
                 <div className="mb-4 flex items-center gap-2.5">
                   <div className="grid h-8 w-8 place-items-center rounded-lg bg-amber-500/20 text-amber-400">
                     <KeyRound size={17} />
@@ -547,7 +532,7 @@ function AccountPageInner() {
                     >
                       Set new password (leave blank to keep current)
                     </label>
-                    <input
+                    <Input
                       id="account-password"
                       type="password"
                       value={password}
@@ -555,42 +540,32 @@ function AccountPageInner() {
                       minLength={8}
                       autoComplete="new-password"
                       placeholder="At least 8 characters"
-                      className={`h-11 w-full rounded-xl border px-3.5 text-[13.5px] outline-none transition focus:border-blue-500 ${
-                        isDark
-                          ? "border-white/10 bg-[#081524] text-white"
-                          : "border-slate-200 bg-slate-50 text-slate-900 focus:bg-white"
-                      }`}
+                      isDark={isDark}
+                      className="h-11"
                     />
                   </div>
 
                   <div className="flex flex-wrap items-center gap-3 pt-2">
-                    <button
+                    <Button
                       type="button"
+                      variant="secondary"
+                      size="md"
+                      isDark={isDark}
                       onClick={signOut}
-                      className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-[12.5px] font-semibold transition ${
-                        isDark
-                          ? "border-white/15 bg-white/[0.06] text-white/80 hover:border-red-500/40 hover:text-red-400"
-                          : "border-slate-300 bg-white text-slate-700 hover:border-red-300 hover:text-red-600 shadow-sm"
-                      }`}
+                      className="text-[12.5px] hover:border-red-500/40 hover:text-red-500"
                     >
                       <LogOut size={14} />
                       <span>Log out</span>
-                    </button>
+                    </Button>
                   </div>
                 </div>
-              </div>
+              </Card>
             </div>
 
             {/* Right Column: Your Access & Followed Areas */}
             <div className="space-y-6">
               {/* Your Access Card */}
-              <div
-                className={`rounded-2xl border p-6 transition ${
-                  isDark
-                    ? "border-white/10 bg-[#0b1a2e]"
-                    : "border-slate-200 bg-white shadow-sm"
-                }`}
-              >
+              <Card isDark={isDark} className="p-6 animate-rise-in">
                 <div className="mb-3 flex items-center gap-2.5">
                   <div className="grid h-8 w-8 place-items-center rounded-lg bg-purple-500/20 text-purple-400">
                     <ShieldCheck size={17} />
@@ -618,16 +593,10 @@ function AccountPageInner() {
                       : "You can submit reports, follow your area and see verified outage information."}
                   </p>
                 </div>
-              </div>
+              </Card>
 
               {/* Followed Areas Card */}
-              <div
-                className={`rounded-2xl border p-6 transition ${
-                  isDark
-                    ? "border-white/10 bg-[#0b1a2e]"
-                    : "border-slate-200 bg-white shadow-sm"
-                }`}
-              >
+              <Card isDark={isDark} className="p-6 animate-rise-in">
                 <div className="mb-4 flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
                     <div className="grid h-8 w-8 place-items-center rounded-lg bg-emerald-500/20 text-emerald-400">
@@ -653,15 +622,12 @@ function AccountPageInner() {
                       isDark ? "text-white/40" : "text-slate-400"
                     }`}
                   />
-                  <input
+                  <Input
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Search 54 barangays…"
-                    className={`h-9 w-full rounded-xl border pl-9 pr-3 text-[12.5px] outline-none transition focus:border-blue-500 ${
-                      isDark
-                        ? "border-white/10 bg-[#081524] text-white placeholder-white/30"
-                        : "border-slate-200 bg-slate-50 text-slate-900 placeholder-slate-400 focus:bg-white"
-                    }`}
+                    isDark={isDark}
+                    className="h-9 pl-9 pr-3 text-[12.5px]"
                   />
                 </div>
 
@@ -772,7 +738,7 @@ function AccountPageInner() {
                     </button>
                   </div>
                 </div>
-              </div>
+              </Card>
             </div>
           </div>
         )}
